@@ -1,0 +1,3347 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRONGRID // Hardware ERPNext POS</title>
+
+  <!-- Google Fonts: Space Grotesk (Industrial UI) & JetBrains Mono (Tabular Numerals, SKUs, JSON) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       IRONGRID BLUE, YELLOW & WHITE INDUSTRIAL BLUEPRINT TOKENS
+       ========================================================================= */
+    :root {
+      --navy-header: #0A2540;
+      --navy-deep: #06182B;
+      --cobalt: #134E9B;
+      --cobalt-bright: #1D63C6;
+      --cobalt-soft: rgba(29, 99, 198, 0.12);
+
+      --yellow: #FACC15;
+      --yellow-hover: #EAB308;
+      --yellow-deep: #CA8A04;
+      --yellow-soft: rgba(250, 204, 21, 0.24);
+
+      --bg-canvas: #F2F6FC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #EBF2FC;
+      --bg-hover: #F7FAFF;
+
+      --ink-primary: #0A2540;
+      --ink-secondary: #334E6F;
+      --ink-muted: #647C99;
+
+      --border-crisp: #CBD5E1;
+      --border-strong: #94A8C4;
+
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --crimson: #DC2626;
+      --crimson-soft: rgba(220, 38, 38, 0.12);
+
+      --shadow-card: 0 1px 2px rgba(10, 37, 64, 0.06);
+      --shadow-modal: 0 24px 60px rgba(6, 24, 43, 0.36);
+    }
+
+    /* Optional Blueprint Dark Mode */
+    [data-theme="dark"] {
+      --navy-header: #061426;
+      --navy-deep: #030C18;
+      --cobalt: #2563EB;
+      --cobalt-bright: #60A5FA;
+      --cobalt-soft: rgba(96, 165, 250, 0.20);
+
+      --bg-canvas: #091B30;
+      --bg-surface: #102A49;
+      --bg-surface-2: #17375E;
+      --bg-hover: #143254;
+
+      --ink-primary: #F8FAFC;
+      --ink-secondary: #C7D9F1;
+      --ink-muted: #84A2C7;
+
+      --border-crisp: #1E416B;
+      --border-strong: #325F96;
+
+      --emerald-soft: rgba(5, 150, 105, 0.22);
+      --amber-soft: rgba(217, 119, 6, 0.22);
+      --crimson-soft: rgba(220, 38, 38, 0.22);
+
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
+      --shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4px Alternating Safety Yellow & Cobalt Blue Top Industrial Stripe */
+    .industrial-stripe {
+      height: 4px;
+      width: 100%;
+      flex-shrink: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        #FACC15 0px,
+        #FACC15 24px,
+        #134E9B 24px,
+        #134E9B 48px
+      );
+    }
+
+    /* Blueprint Workspace Grid Pattern */
+    .blueprint-canvas {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(rgba(19, 78, 155, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .surface { background-color: var(--bg-surface); }
+    .surface-2 { background-color: var(--bg-surface-2); }
+    .border-crisp { border-color: var(--border-crisp); }
+    .border-strong { border-color: var(--border-strong); }
+    .ink-primary { color: var(--ink-primary); }
+    .ink-secondary { color: var(--ink-secondary); }
+    .ink-muted { color: var(--ink-muted); }
+
+    /* Safety Yellow Primary CTA (Always Deep Navy #0A2540 Text) */
+    .btn-yellow {
+      background-color: var(--yellow);
+      color: #0A2540;
+      border: 1px solid var(--yellow-deep);
+    }
+    .btn-yellow:hover:not(:disabled) {
+      background-color: var(--yellow-hover);
+    }
+
+    /* Cobalt Blue Secondary CTA */
+    .btn-cobalt {
+      background-color: var(--cobalt);
+      color: #FFFFFF;
+      border: 1px solid var(--cobalt);
+    }
+    .btn-cobalt:hover:not(:disabled) {
+      background-color: var(--cobalt-bright);
+    }
+
+    /* Tactile Micro-interactions */
+    .tactile {
+      transition: transform 75ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .tactile:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Product Cards */
+    .hw-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-crisp);
+      box-shadow: var(--shadow-card);
+      transition: transform 85ms ease, border-color 120ms ease, box-shadow 140ms ease;
+    }
+    .hw-card:hover {
+      border-color: var(--cobalt-bright);
+      box-shadow: 0 6px 16px rgba(19, 78, 155, 0.12);
+    }
+    .hw-card.is-selected {
+      border-color: var(--cobalt-bright) !important;
+      box-shadow: 0 0 0 2px var(--cobalt-bright), 0 0 0 4px var(--yellow) !important;
+    }
+    .hw-card.flash-added {
+      box-shadow: 0 0 0 3px var(--yellow), 0 0 18px rgba(250, 204, 21, 0.5) !important;
+    }
+
+    /* Search Focus Pulse */
+    @keyframes yellowPulse {
+      0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.9); border-color: #FACC15; }
+      70% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); border-color: #FACC15; }
+      100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+    .search-pulse {
+      animation: yellowPulse 520ms ease-out;
+    }
+
+    /* LED Status Pulse */
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .led-pulse { animation: ledBlink 2s infinite; }
+
+    /* Modal & Drawer Entrance Animations */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes slideRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .anim-fade { animation: fadeIn 130ms ease-out forwards; }
+    .anim-modal { animation: scaleIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-drawer { animation: slideRight 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Focus Rings */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cobalt-bright) !important;
+      box-shadow: 0 0 0 2px var(--cobalt-soft);
+    }
+
+    /* Custom Precision Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cobalt); }
+
+    /* JSON Syntax Highlighting */
+    .json-key { color: #134E9B; font-weight: 600; }
+    .json-string { color: #059669; }
+    .json-number { color: #B45309; font-weight: 600; }
+    .json-bool { color: #DC2626; font-weight: 600; }
+    [data-theme="dark"] .json-key { color: #60A5FA; }
+    [data-theme="dark"] .json-string { color: #FACC15; }
+    [data-theme="dark"] .json-number { color: #34D399; }
+    [data-theme="dark"] .json-bool { color: #F87171; }
+
+    /* 80mm Thermal Receipt Styling */
+    .thermal-paper {
+      width: 302px;
+      background: #FFFFFF;
+      color: #0A2540;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 16px 14px;
+      border-top: 3px dashed #94A8C4;
+      border-bottom: 3px dashed #94A8C4;
+      box-shadow: 0 10px 28px rgba(10, 37, 64, 0.24);
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+      #receiptPrintArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        margin: 0 !important;
+        padding: 4mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- 4px Alternating Safety Yellow & Cobalt Blue Industrial Top Stripe -->
+  <div class="industrial-stripe"></div>
+
+  <!-- =======================================================================
+       1. TOP HEADER BAR (56px, BLUEPRINT NAVY #0A2540)
+       ======================================================================= -->
+  <header class="min-h-[56px] px-3 lg:px-4 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 shrink-0 text-white border-b border-[#163A63] z-20" style="background-color: var(--navy-header);">
+    <!-- Left: IRONGRID Logo + POS Profile Selector -->
+    <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded flex items-center justify-center shrink-0 shadow-sm" style="background-color: #FACC15; color: #0A2540;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm tracking-tight flex items-center gap-1.5">
+            <span>IRONGRID</span>
+            <span class="text-[#FACC15] font-mono-num text-xs">//</span>
+            <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#134E9B] text-white tracking-wider">HARDWARE POS</span>
+          </div>
+          <div class="font-mono-num text-[10px] text-[#94B3D6]">ERPNext v15 &middot; POS-OPE-2026-HW08</div>
+        </div>
+      </div>
+
+      <div class="h-6 w-px bg-[#1E4470] hidden sm:block"></div>
+
+      <select id="posProfileSelect" aria-label="POS Profile"
+        class="hidden sm:block bg-[#123359] border border-[#234F82] rounded px-2 py-1 text-xs font-medium text-white cursor-pointer">
+        <option value="Main Hardware Counter">Main Hardware Counter</option>
+        <option value="Contractors Depot">Contractors Depot</option>
+      </select>
+    </div>
+
+    <!-- Center: Search & Barcode Input with [F2] / Ctrl+K badge -->
+    <div class="flex-1 max-w-lg min-w-[200px] relative">
+      <div class="absolute inset-y-0 left-2.5 flex items-center pointer-events-none text-[#94B3D6]">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <input
+        id="barcodeSearchInput"
+        type="text"
+        autocomplete="off"
+        placeholder="Scan EAN-13 barcode, SKU, brand, or hardware item..."
+        class="w-full bg-[#123359] border border-[#234F82] rounded pl-8 pr-28 py-1.5 text-xs sm:text-sm text-white placeholder:text-[#84A2C7] font-medium"
+      />
+      <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none">
+        <kbd class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0A2540] border border-[#234F82] text-[#FACC15]">F2</kbd>
+        <kbd class="hidden sm:inline font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0A2540] border border-[#234F82] text-[#94B3D6]">Ctrl+K</kbd>
+      </div>
+    </div>
+
+    <!-- Right: Actions & Status Pills -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- + New Item [F4] -->
+      <button id="openAddItemHeaderBtn" type="button" title="Add New Item to ERPNext (F4)"
+        class="tactile btn-yellow flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-bold cursor-pointer shadow-sm">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>New Item</span>
+        <kbd class="hidden md:inline font-mono-num text-[10px] px-1 rounded bg-[#0A2540]/15 text-[#0A2540]">F4</kbd>
+      </button>
+
+      <!-- ERPNext Sync Status Pill -->
+      <button id="syncStatusPill" type="button" title="ERPNext Sync Status & Queue"
+        class="tactile flex items-center gap-1.5 px-2 py-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] text-xs cursor-pointer">
+        <span id="syncLed" class="w-2 h-2 rounded-full bg-[#059669] led-pulse"></span>
+        <span id="syncStatusText" class="font-mono-num text-[11px] font-bold text-white">DEMO</span>
+        <span id="queuedCountBadge" class="hidden font-mono-num text-[10px] font-bold px-1.5 rounded bg-[#FACC15] text-[#0A2540]">0</span>
+      </button>
+
+      <!-- Held Orders [F6] -->
+      <button id="openHeldBtn" type="button" title="Held Orders (F6)"
+        class="tactile flex items-center gap-1 px-2 py-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] text-xs font-medium text-white cursor-pointer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        <span id="heldBadge" class="font-mono-num text-[10px] font-bold px-1.5 rounded bg-[#0A2540] text-[#94B3D6]">0</span>
+      </button>
+
+      <!-- Payload Inspector -->
+      <button id="openInspectorBtn" type="button" title="ERPNext Payload Inspector & Sync Queue"
+        class="tactile px-2 py-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] font-mono-num text-xs font-bold text-white cursor-pointer">
+        { }
+      </button>
+
+      <!-- API Config -->
+      <button id="openConfigBtn" type="button" title="ERPNext API Configuration"
+        class="tactile p-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] text-white cursor-pointer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      <!-- Shift Close -->
+      <button id="openShiftBtn" type="button" title="Shift Summary & POS Closing Entry"
+        class="tactile px-2 py-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] text-xs font-semibold text-white cursor-pointer">
+        Shift
+      </button>
+
+      <!-- Shortcuts ? -->
+      <button id="openShortcutsBtn" type="button" title="Keyboard Shortcuts (?)"
+        class="tactile px-2 py-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] font-mono-num text-xs font-bold text-[#FACC15] cursor-pointer">
+        ?
+      </button>
+
+      <!-- Theme Toggle -->
+      <button id="themeToggleBtn" type="button" title="Toggle Blueprint Light / Dark Mode"
+        class="tactile p-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] text-white cursor-pointer">
+        <svg id="iconSun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="iconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. MAIN LOCKED SPLIT WORKSPACE (LEFT 62% CATALOG | RIGHT 38% CART)
+       ======================================================================= -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT PANEL (62%): HARDWARE CATALOG + PINNED SELECTED ITEM SPEC BAR -->
+    <section class="w-full lg:w-[62%] h-[54%] lg:h-full flex flex-col border-b lg:border-b-0 lg:border-r border-crisp overflow-hidden">
+
+      <!-- Category Filter Pills -->
+      <div class="surface border-b border-crisp px-3 lg:px-4 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0" id="categoryTabs"></div>
+
+      <!-- Sort / Count / Quick Add Bar -->
+      <div class="surface-2 border-b border-crisp px-3 lg:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded surface border border-crisp ink-primary" id="activeWarehouseBadge">Main WH - IG</span>
+          <span class="font-mono-num text-[11px] ink-secondary"><strong id="catalogCountLabel">16</strong> items</span>
+          <label class="flex items-center gap-1 text-[11px] font-semibold ink-secondary cursor-pointer">
+            <input id="inStockOnlyCheckbox" type="checkbox" class="accent-[#134E9B] rounded cursor-pointer" />
+            <span>In Stock</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="catalogSortSelect" aria-label="Sort Catalog"
+            class="surface border border-crisp rounded px-2 py-1 text-[11px] font-semibold ink-primary cursor-pointer">
+            <option value="default">Sort: Featured</option>
+            <option value="name_asc">Name (A-Z)</option>
+            <option value="price_asc">Price (Low-High)</option>
+            <option value="price_desc">Price (High-Low)</option>
+            <option value="stock_asc">Stock (Low-High)</option>
+          </select>
+          <button id="openAddItemBarBtn" type="button"
+            class="tactile btn-cobalt px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">
+            + Add to ERPNext
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Responsive Hardware Grid -->
+      <div id="catalogGridScroll" class="flex-1 overflow-y-auto p-3 lg:p-3.5 blueprint-canvas">
+        <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Pinned Selected Item Spec Bar (Bottom of Left Panel) -->
+      <div id="selectedSpecBar" class="shrink-0 border-t-2 border-[#134E9B] px-3 lg:px-4 py-2 text-white flex flex-wrap items-center justify-between gap-2" style="background-color: var(--navy-header);"></div>
+    </section>
+
+    <!-- RIGHT PANEL (38%): ACTIVE CART & CHECKOUT -->
+    <aside class="w-full lg:w-[38%] h-[46%] lg:h-full flex flex-col surface overflow-hidden">
+
+      <!-- ERPNext Customer Selector -->
+      <div class="px-3.5 py-2.5 border-b border-crisp shrink-0">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] uppercase tracking-wider font-bold ink-muted">Customer (ERPNext DocType)</span>
+          <div class="flex items-center gap-1.5 font-mono-num text-[10px]">
+            <span id="customerPriceList" class="px-1.5 py-0.5 rounded surface-2 border border-crisp ink-secondary font-semibold">Standard Selling</span>
+            <span id="customerTerms" class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">COD</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="customerSelect" aria-label="Select Customer"
+            class="flex-1 surface-2 border border-crisp rounded px-2.5 py-1.5 text-xs font-bold ink-primary cursor-pointer"></select>
+          <input id="orderRefNote" type="text" placeholder="PO # / Site Ref..."
+            class="w-32 sm:w-36 surface border border-crisp rounded px-2 py-1.5 text-[11px] ink-primary placeholder:ink-muted" />
+        </div>
+      </div>
+
+      <!-- Cart Header -->
+      <div class="px-3.5 py-1.5 border-b border-crisp surface-2 flex items-center justify-between text-[10px] uppercase tracking-wider font-bold ink-secondary shrink-0">
+        <span>Active Cart (<span id="cartUnitCount" class="font-mono-num ink-primary">0</span> units)</span>
+        <span class="font-mono-num">Qty / Line Total</span>
+      </div>
+
+      <!-- Scrollable Cart Items -->
+      <div id="cartItemsList" class="flex-1 overflow-y-auto divide-y divide-[var(--border-crisp)]"></div>
+
+      <!-- VAT, Discount & Totals Breakdown -->
+      <div class="border-t border-crisp px-3.5 py-2.5 surface-2 shrink-0 space-y-2">
+        <div class="grid grid-cols-12 gap-2 items-end">
+          <div class="col-span-7">
+            <label class="block text-[10px] uppercase tracking-wider font-bold ink-muted mb-0.5">VAT Tax Mode</label>
+            <select id="vatModeSelect" class="w-full surface border border-crisp rounded px-2 py-1.5 text-[11px] font-semibold ink-primary cursor-pointer">
+              <option value="vat_inc">12% VAT Inclusive</option>
+              <option value="vat_exc">12% VAT Exclusive</option>
+              <option value="vat_exempt">VAT Exempt (0%)</option>
+            </select>
+          </div>
+          <div class="col-span-5">
+            <label class="block text-[10px] uppercase tracking-wider font-bold ink-muted mb-0.5">Order Discount</label>
+            <div class="flex items-center">
+              <input id="discountValInput" type="number" min="0" step="0.5" value="0"
+                class="w-full surface border border-crisp rounded-l px-2 py-1.5 font-mono-num text-[11px] font-bold ink-primary text-right" />
+              <select id="discountTypeSelect" aria-label="Discount Type"
+                class="surface border border-l-0 border-crisp rounded-r px-1.5 py-1.5 font-mono-num text-[11px] font-bold ink-primary cursor-pointer">
+                <option value="pct">%</option>
+                <option value="amt">₱</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1 pt-1.5 border-t border-crisp text-xs">
+          <div class="flex justify-between ink-secondary">
+            <span>Subtotal (Net of VAT)</span>
+            <span id="sumSubtotal" class="font-mono-num font-semibold">₱0.00</span>
+          </div>
+          <div id="sumDiscountRow" class="hidden flex justify-between font-semibold" style="color: var(--amber);">
+            <span>Order Discount</span>
+            <span id="sumDiscountAmt" class="font-mono-num">-₱0.00</span>
+          </div>
+          <div class="flex justify-between ink-secondary">
+            <span id="sumVatLabel">PH 12% VAT (Inclusive)</span>
+            <span id="sumVatAmt" class="font-mono-num font-semibold">₱0.00</span>
+          </div>
+          <div class="flex justify-between items-baseline pt-1.5 border-t border-strong">
+            <span class="text-sm font-bold uppercase tracking-tight ink-primary">Grand Total</span>
+            <span id="sumGrandTotal" class="font-mono-num text-2xl font-bold tracking-tight ink-primary">₱0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Checkout Actions -->
+      <div class="p-3 border-t border-crisp surface flex items-center gap-2 shrink-0">
+        <button id="holdCartBtn" type="button"
+          class="tactile px-3 py-2.5 rounded border border-strong surface hover:surface-2 text-xs font-bold flex items-center gap-1 cursor-pointer ink-primary">
+          <span>Hold</span>
+          <kbd class="font-mono-num text-[10px] px-1 rounded surface-2 ink-secondary">F6</kbd>
+        </button>
+        <button id="clearCartBtn" type="button"
+          class="tactile px-3 py-2.5 rounded border border-crisp surface hover:border-[#DC2626] text-xs font-bold ink-secondary hover:text-[#DC2626] cursor-pointer">
+          Clear
+        </button>
+        <button id="checkoutPayBtn" type="button"
+          class="tactile btn-yellow flex-1 py-2.5 px-4 rounded font-bold text-sm flex items-center justify-between cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shadow-sm">
+          <span>CHECKOUT / PAY</span>
+          <kbd class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15]">F9</kbd>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =======================================================================
+       3. BOTTOM SLIM KEYBOARD SHORTCUT BAR (28px, NAVY)
+       ======================================================================= -->
+  <footer class="h-[28px] shrink-0 px-3 lg:px-4 border-t border-[#163A63] text-[10.5px] font-mono-num text-[#94B3D6] flex items-center justify-between gap-3 overflow-x-auto" style="background-color: var(--navy-deep);">
+    <div class="flex items-center gap-2.5 whitespace-nowrap">
+      <span><kbd class="px-1 rounded bg-[#123359] text-[#FACC15] font-bold">F2 / /</kbd> Search</span>
+      <span>&bull;</span>
+      <span><kbd class="px-1 rounded bg-[#123359] text-white font-bold">&uarr;&darr;&larr;&rarr;</kbd> Navigate</span>
+      <span>&bull;</span>
+      <span><kbd class="px-1 rounded bg-[#123359] text-white font-bold">Enter</kbd> Add to Cart</span>
+      <span>&bull;</span>
+      <span><kbd class="px-1 rounded bg-[#123359] text-[#FACC15] font-bold">F3</kbd> Item Details</span>
+      <span>&bull;</span>
+      <span><kbd class="px-1 rounded bg-[#123359] text-white font-bold">F4</kbd> New ERPNext Item</span>
+      <span>&bull;</span>
+      <span><kbd class="px-1 rounded bg-[#123359] text-white font-bold">F6</kbd> Hold</span>
+      <span>&bull;</span>
+      <span><kbd class="px-1 rounded bg-[#123359] text-[#FACC15] font-bold">F9</kbd> Pay</span>
+    </div>
+    <button id="footerShortcutsBtn" type="button" class="whitespace-nowrap hover:text-[#FACC15] cursor-pointer font-bold text-[#C7D9F1]">
+      [<span class="text-[#FACC15]">?</span>] All Shortcuts
+    </button>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-9 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-1.5 pointer-events-none"></div>
+
+  <!-- =======================================================================
+       MODAL A: FULL SELECTED ITEM DETAIL VIEW ([F3] / Shift+Enter / Eye Icon)
+       ======================================================================= -->
+  <div id="itemDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-3 sm:p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <!-- Header -->
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-start justify-between gap-3" style="background-color: var(--navy-header);">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="dtSkuBadge" class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-[#123359] text-[#FACC15] border border-[#234F82]">HW-PT-001</span>
+            <span id="dtBrandBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-[#134E9B] text-white">Makita</span>
+            <span id="dtCategoryBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#06182B] text-[#94B3D6]">Power Tools</span>
+            <span id="dtStockStatusBadge" class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded bg-[#059669] text-white">IN STOCK</span>
+          </div>
+          <h2 id="dtItemName" class="font-bold text-base sm:text-lg tracking-tight text-white mt-1.5 truncate">Item Name</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="dtToggleEditBtn" type="button" class="tactile btn-cobalt px-3 py-1.5 rounded text-xs font-bold cursor-pointer">
+            Edit Item
+          </button>
+          <button data-close-modal="itemDetailModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] hover:bg-[#1E4470] text-white font-bold cursor-pointer">&times;</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 blueprint-canvas">
+        <!-- Row 1: Pricing & Margin Card + Barcode Card -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-7 surface border border-crisp rounded-md p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-wider font-bold ink-muted">Pricing, Margin &amp; 12% VAT Breakdown</span>
+              <span id="dtUomBadge" class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded surface-2 border border-crisp ink-primary">Per Pc</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-2.5 rounded surface-2 border border-crisp">
+                <div class="text-[10px] uppercase font-bold ink-muted">Selling Rate</div>
+                <div id="dtSellingRate" class="font-mono-num text-lg font-bold ink-primary mt-0.5">₱0.00</div>
+              </div>
+              <div class="p-2.5 rounded surface-2 border border-crisp">
+                <div class="text-[10px] uppercase font-bold ink-muted">Valuation Cost</div>
+                <div id="dtValuationCost" class="font-mono-num text-base font-bold ink-secondary mt-0.5">₱0.00</div>
+              </div>
+              <div class="p-2.5 rounded border border-[#059669]/30" style="background-color: var(--emerald-soft);">
+                <div class="text-[10px] uppercase font-bold" style="color: var(--emerald);">Gross Profit</div>
+                <div id="dtGrossProfit" class="font-mono-num text-sm font-bold mt-0.5" style="color: var(--emerald);">₱0.00 (0%)</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-crisp text-xs">
+              <div class="flex justify-between px-2.5 py-1.5 rounded surface-2 border border-crisp">
+                <span class="ink-muted">VATable Net (Excl. 12%)</span>
+                <span id="dtVatNet" class="font-mono-num font-bold ink-primary">₱0.00</span>
+              </div>
+              <div class="flex justify-between px-2.5 py-1.5 rounded surface-2 border border-crisp">
+                <span class="ink-muted">12% VAT Component</span>
+                <span id="dtVatAmount" class="font-mono-num font-bold ink-primary">₱0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barcode & Copy Card -->
+          <div class="md:col-span-5 surface border border-crisp rounded-md p-4 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-wider font-bold ink-muted">EAN-13 Barcode</span>
+              <span id="dtSyncTag" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded surface-2 ink-secondary">Synced</span>
+            </div>
+            <div class="bg-white border border-crisp rounded p-2.5 flex flex-col items-center justify-center">
+              <div id="dtBarcodeSvg" class="w-full flex justify-center overflow-hidden"></div>
+              <div id="dtBarcodeNum" class="font-mono-num text-xs font-bold tracking-[0.2em] text-[#0A2540] mt-1">4800100100011</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="dtCopySkuBtn" type="button" class="tactile px-2.5 py-1.5 rounded border border-strong surface-2 hover:border-[#134E9B] font-mono-num text-[11px] font-bold ink-primary cursor-pointer">Copy SKU</button>
+              <button id="dtCopyBarcodeBtn" type="button" class="tactile px-2.5 py-1.5 rounded border border-strong surface-2 hover:border-[#134E9B] font-mono-num text-[11px] font-bold ink-primary cursor-pointer">Copy Barcode</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Inventory & Warehouse Card + Technical Specifications -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-6 surface border border-crisp rounded-md p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-wider font-bold ink-muted">Inventory &amp; Warehouse Bin</span>
+              <span class="font-mono-num text-[10px] font-semibold ink-muted">Reorder Level: <strong id="dtReorderLevel" class="ink-primary">10</strong></span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span id="dtStockQty" class="font-mono-num text-2xl font-bold ink-primary">0</span>
+                <span id="dtStockUom" class="font-mono-num text-xs font-bold ink-muted ml-1">Pc</span>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase font-bold ink-muted">Warehouse / Rack Bin</div>
+                <div id="dtWarehouseBin" class="font-mono-num text-xs font-bold text-[#134E9B] dark:text-[#60A5FA]">Main WH - IG / Aisle A-01</div>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full surface-2 border border-crisp overflow-hidden">
+              <div id="dtStockProgress" class="h-full rounded-full transition-all duration-300" style="width: 60%; background-color: var(--emerald);"></div>
+            </div>
+          </div>
+
+          <div class="md:col-span-6 surface border border-crisp rounded-md p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-wider font-bold ink-muted">Technical Specifications &amp; Description</span>
+              <button id="dtToggleJsonBtn" type="button" class="font-mono-num text-[11px] font-bold text-[#134E9B] dark:text-[#60A5FA] hover:underline cursor-pointer">
+                { } ERPNext JSON
+              </button>
+            </div>
+            <p id="dtDescription" class="text-xs leading-relaxed ink-primary flex-1"></p>
+          </div>
+        </div>
+
+        <!-- Inline Edit & Sync to ERPNext Form (PUT /api/resource/Item/{item_code}) -->
+        <form id="dtEditForm" class="hidden surface border-2 border-[#134E9B] rounded-md p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b border-crisp pb-2">
+            <span class="font-bold ink-primary">Edit Item &amp; Sync (<span class="font-mono-num text-[#134E9B] dark:text-[#60A5FA]">PUT /api/resource/Item/{item_code}</span>)</span>
+            <button id="dtCancelEditBtn" type="button" class="text-xs font-bold ink-muted hover:ink-primary cursor-pointer">Cancel</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold mb-1 ink-secondary">Selling Rate (<span class="cur-sym">₱</span>)</label>
+              <input id="edRate" type="number" step="0.01" min="0.01" required class="w-full surface-2 border border-crisp rounded px-2.5 py-1.5 font-mono-num font-bold ink-primary text-right" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-secondary">Valuation Cost (<span class="cur-sym">₱</span>)</label>
+              <input id="edCost" type="number" step="0.01" min="0" class="w-full surface-2 border border-crisp rounded px-2.5 py-1.5 font-mono-num ink-primary text-right" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-secondary">Stock Qty</label>
+              <input id="edStock" type="number" step="0.5" min="0" required class="w-full surface-2 border border-crisp rounded px-2.5 py-1.5 font-mono-num font-bold ink-primary text-right" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-secondary">Rack / Bin Location</label>
+              <input id="edBin" type="text" class="w-full surface-2 border border-crisp rounded px-2.5 py-1.5 font-mono-num ink-primary" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block font-bold mb-1 ink-secondary">Technical Description</label>
+              <textarea id="edDesc" rows="2" class="w-full surface-2 border border-crisp rounded px-2.5 py-1.5 ink-primary resize-none"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="tactile btn-yellow px-4 py-2 rounded text-xs font-bold cursor-pointer">
+              Save &amp; Push PUT to ERPNext
+            </button>
+          </div>
+        </form>
+
+        <!-- Collapsible ERPNext Item DocType JSON -->
+        <div id="dtJsonWrap" class="hidden surface border border-crisp rounded-md overflow-hidden">
+          <div class="px-3.5 py-2 border-b border-crisp surface-2 flex items-center justify-between text-xs">
+            <span class="font-mono-num font-bold ink-primary">ERPNext Item DocType JSON</span>
+            <button id="dtCopyJsonBtn" type="button" class="tactile px-2.5 py-1 rounded border border-strong surface font-mono-num text-[11px] font-bold ink-primary cursor-pointer">Copy JSON</button>
+          </div>
+          <pre id="dtJsonPre" class="p-3.5 font-mono-num text-[11px] overflow-auto max-h-52 blueprint-canvas"></pre>
+        </div>
+      </div>
+
+      <!-- Footer: Bulk Add Controls -->
+      <div class="px-5 py-3 border-t border-crisp surface-2 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-bold ink-secondary mr-1">Qty:</span>
+          <div class="flex items-center border border-strong rounded surface">
+            <button id="dtQtyDec" type="button" class="px-2.5 py-1.5 text-sm font-bold ink-primary cursor-pointer">&minus;</button>
+            <input id="dtQtyInput" type="number" min="0.5" step="1" value="1" class="w-16 bg-transparent text-center font-mono-num text-sm font-bold ink-primary py-1" />
+            <button id="dtQtyInc" type="button" class="px-2.5 py-1.5 text-sm font-bold ink-primary cursor-pointer">+</button>
+          </div>
+          <button type="button" data-dt-quick="1" class="tactile px-2 py-1.5 rounded border border-crisp surface font-mono-num text-xs font-bold text-[#134E9B] dark:text-[#60A5FA] cursor-pointer">+1</button>
+          <button type="button" data-dt-quick="5" class="tactile px-2 py-1.5 rounded border border-crisp surface font-mono-num text-xs font-bold text-[#134E9B] dark:text-[#60A5FA] cursor-pointer">+5</button>
+          <button type="button" data-dt-quick="10" class="tactile px-2 py-1.5 rounded border border-crisp surface font-mono-num text-xs font-bold text-[#134E9B] dark:text-[#60A5FA] cursor-pointer">+10</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button data-close-modal="itemDetailModal" type="button" class="px-3.5 py-2 rounded border border-crisp surface text-xs font-bold ink-secondary cursor-pointer">Close (Esc)</button>
+          <button id="dtAddToCartBtn" type="button" class="tactile btn-yellow px-5 py-2 rounded text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shadow-sm">
+            <span>Add to Cart</span>
+            <kbd class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15]">Enter</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL B: ADD NEW ITEM TO ERPNEXT ([F4] — POST /api/resource/Item)
+       ======================================================================= -->
+  <div id="addItemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-3 sm:p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded flex items-center justify-center font-bold text-base bg-[#FACC15] text-[#0A2540]">+</div>
+          <div>
+            <h2 class="font-bold text-base tracking-tight">Add New Item to ERPNext</h2>
+            <p class="font-mono-num text-[11px] text-[#94B3D6]">POST /api/resource/Item &middot; Real-Time ERPNext Inventory Push</p>
+          </div>
+        </div>
+        <button data-close-modal="addItemModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left Form -->
+        <form id="addItemForm" class="lg:col-span-7 p-5 space-y-3 text-xs border-b lg:border-b-0 lg:border-r border-crisp">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Item Code (SKU) <span class="text-[#DC2626]">*</span></label>
+              <div class="flex gap-1.5">
+                <input id="niCode" type="text" required placeholder="HW-PT-017" class="flex-1 surface-2 border border-crisp rounded px-2.5 py-2 font-mono-num font-bold ink-primary uppercase" />
+                <button id="autoSkuBtn" type="button" class="tactile px-2.5 py-2 rounded border border-strong surface hover:surface-2 font-mono-num text-[11px] font-bold ink-primary cursor-pointer shrink-0">Auto-SKU</button>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Item Group <span class="text-[#DC2626]">*</span></label>
+              <select id="niGroup" required class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-semibold ink-primary cursor-pointer">
+                <option value="Power Tools">Power Tools</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Paints">Paints</option>
+                <option value="Lumber & Cement">Lumber &amp; Cement</option>
+                <option value="Fasteners & Hand Tools">Fasteners &amp; Hand Tools</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1 ink-primary">Item Name <span class="text-[#DC2626]">*</span></label>
+              <input id="niName" type="text" required placeholder="e.g., DeWalt 20V Brushless Impact Driver" class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-semibold ink-primary" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Brand</label>
+              <input id="niBrand" type="text" placeholder="Makita, Bosch, Boysen, Stanley..." class="w-full surface-2 border border-crisp rounded px-2.5 py-2 ink-primary" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Stock UOM <span class="text-[#DC2626]">*</span></label>
+              <select id="niUom" required class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-semibold ink-primary cursor-pointer">
+                <option value="Pc">Pc</option>
+                <option value="Bag">Bag</option>
+                <option value="Sheet">Sheet</option>
+                <option value="Gal">Gal</option>
+                <option value="Meter">Meter</option>
+                <option value="Kg">Kg</option>
+                <option value="Box">Box</option>
+                <option value="Roll">Roll</option>
+                <option value="Set">Set</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Selling Rate (<span class="cur-sym">₱</span>) <span class="text-[#DC2626]">*</span></label>
+              <input id="niRate" type="number" required min="0.01" step="0.01" placeholder="1250.00" class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-mono-num font-bold ink-primary text-right" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Valuation Cost (<span class="cur-sym">₱</span>)</label>
+              <input id="niCost" type="number" min="0" step="0.01" placeholder="920.00" class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-mono-num ink-primary text-right" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Opening Stock</label>
+              <input id="niStock" type="number" min="0" step="0.5" value="25" class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-mono-num font-bold ink-primary text-right" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 ink-primary">Bin Location</label>
+              <input id="niBin" type="text" placeholder="Aisle A-05" class="w-full surface-2 border border-crisp rounded px-2.5 py-2 font-mono-num ink-primary" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1 ink-primary">Barcode (EAN-13)</label>
+              <div class="flex gap-1.5">
+                <input id="niBarcode" type="text" placeholder="4800912345678" class="flex-1 surface-2 border border-crisp rounded px-2.5 py-2 font-mono-num ink-primary" />
+                <button id="genEanBtn" type="button" class="tactile px-2.5 py-2 rounded border border-strong surface hover:surface-2 font-mono-num text-[11px] font-bold ink-primary cursor-pointer shrink-0">Gen EAN-13</button>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold mb-1 ink-primary">Technical Specification / Description</label>
+              <textarea id="niDesc" rows="2" placeholder="Dimensions, voltage, grade, or packaging notes..." class="w-full surface-2 border border-crisp rounded px-2.5 py-1.5 ink-primary resize-none"></textarea>
+            </div>
+            <div class="sm:col-span-2 flex items-center justify-between p-2.5 rounded border border-crisp surface-2">
+              <div>
+                <div class="font-bold ink-primary">Maintain Stock (<span class="font-mono-num">is_stock_item: 1</span>)</div>
+                <div class="text-[11px] ink-muted">Track bin stock in <span id="niWhLabel" class="font-mono-num font-bold ink-secondary">Main WH - IG</span></div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="niIsStock" type="checkbox" class="sr-only peer" checked />
+                <div class="w-9 h-5 rounded-full bg-slate-400 peer-checked:bg-[#134E9B] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+              </label>
+            </div>
+          </div>
+
+          <div id="niErrorBox" class="hidden p-3 rounded border border-[#DC2626] text-xs" style="background-color: var(--crimson-soft); color: var(--crimson);"></div>
+        </form>
+
+        <!-- Right Live JSON Preview -->
+        <div class="lg:col-span-5 flex flex-col blueprint-canvas">
+          <div class="px-4 py-2.5 border-b border-crisp surface-2 flex items-center justify-between">
+            <div>
+              <div class="font-mono-num text-[11px] font-bold ink-primary">POST /api/resource/Item</div>
+              <div class="text-[10px] ink-muted">Live ERPNext Item Payload Preview</div>
+            </div>
+            <button id="copyNiJsonBtn" type="button" class="tactile px-2.5 py-1 rounded border border-strong surface font-mono-num text-[11px] font-bold ink-primary cursor-pointer">Copy JSON</button>
+          </div>
+          <div class="flex-1 p-4 overflow-auto">
+            <pre id="niJsonPre" class="font-mono-num text-[11px] leading-relaxed whitespace-pre-wrap break-words"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-crisp surface-2 flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono-num text-[11px] ink-secondary">Target: <strong id="niModeTag" class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15]">DEMO MODE</strong></span>
+        <div class="flex items-center gap-2">
+          <button data-close-modal="addItemModal" type="button" class="px-3.5 py-2 rounded border border-crisp surface text-xs font-bold ink-secondary cursor-pointer">Cancel (Esc)</button>
+          <button id="niSubmitBtn" type="submit" form="addItemForm" class="tactile btn-yellow px-5 py-2 rounded text-xs font-bold cursor-pointer shadow-sm">
+            Create &amp; Push to ERPNext
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL C: SPLIT-PAYMENT CHECKOUT ([F9])
+       ======================================================================= -->
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <h2 class="font-bold text-base tracking-tight">Split-Payment Checkout</h2>
+          <p class="text-xs text-[#94B3D6]">ERPNext <span class="font-mono-num">POS Invoice Payment</span> Allocation</p>
+        </div>
+        <button data-close-modal="paymentModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="p-3.5 rounded border-2 border-[#134E9B] surface-2 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider font-bold ink-muted">Total Payable</div>
+            <div id="payCustLabel" class="text-xs font-bold ink-primary mt-0.5">Walk-in Customer</div>
+          </div>
+          <div id="payTotalDue" class="font-mono-num text-2xl font-bold ink-primary">₱0.00</div>
+        </div>
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold ink-muted mb-1.5">Quick Cash Denominations</div>
+          <div id="quickDenoms" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider font-bold ink-muted">Payment Rows</span>
+            <button id="addPayRowBtn" type="button" class="text-xs font-bold text-[#134E9B] dark:text-[#60A5FA] cursor-pointer">+ Add Split Payment</button>
+          </div>
+          <div id="payRowsList" class="space-y-2"></div>
+        </div>
+
+        <div class="p-3.5 rounded border border-crisp blueprint-canvas space-y-1.5 text-xs">
+          <div class="flex justify-between ink-secondary">
+            <span>Total Tendered</span>
+            <span id="payTendered" class="font-mono-num font-bold">₱0.00</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span id="payDiffLabel" class="font-bold">Remaining Balance</span>
+            <span id="payDiffAmt" class="font-mono-num text-lg font-bold">₱0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-crisp surface-2 flex items-center justify-between">
+        <button data-close-modal="paymentModal" type="button" class="px-3 py-2 rounded text-xs font-bold ink-secondary cursor-pointer">Cancel (Esc)</button>
+        <button id="confirmPayBtn" type="button" class="tactile btn-yellow px-5 py-2.5 rounded text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shadow-sm">
+          Submit POS Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL D: 80MM THERMAL RECEIPT
+       ======================================================================= -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <h2 class="font-bold text-sm">POS Invoice Submitted</h2>
+          <p id="receiptSub" class="font-mono-num text-[11px] text-[#FACC15]">Synced</p>
+        </div>
+        <button data-close-modal="receiptModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex justify-center blueprint-canvas">
+        <div id="receiptPrintArea" class="thermal-paper"></div>
+      </div>
+      <div class="px-5 py-3 border-t border-crisp surface-2 flex items-center justify-between">
+        <button data-close-modal="receiptModal" type="button" class="px-3.5 py-2 rounded border border-strong surface text-xs font-bold ink-primary cursor-pointer">New Sale</button>
+        <button id="printReceiptBtn" type="button" class="tactile btn-yellow px-4 py-2 rounded text-xs font-bold cursor-pointer">Print 80mm Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       DRAWER E: HELD ORDERS ([F6])
+       ======================================================================= -->
+  <div id="heldDrawer" class="fixed inset-0 z-50 hidden justify-end bg-[#06182B]/65 anim-fade">
+    <div class="surface border-l-2 border-[#134E9B] w-full max-w-md h-full flex flex-col anim-drawer" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <h2 class="font-bold text-base">Held Orders (Drafts)</h2>
+          <p class="text-xs text-[#94B3D6]">Park, restore, or delete pending hardware orders</p>
+        </div>
+        <button data-close-modal="heldDrawer" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+      <div id="heldList" class="flex-1 overflow-y-auto p-4 space-y-2.5 blueprint-canvas"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       DRAWER F: PAYLOAD INSPECTOR & OFFLINE SYNC QUEUE
+       ======================================================================= -->
+  <div id="inspectorDrawer" class="fixed inset-0 z-50 hidden justify-end bg-[#06182B]/65 anim-fade">
+    <div class="surface border-l-2 border-[#134E9B] w-full max-w-2xl h-full flex flex-col anim-drawer" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-bold text-base">ERPNext Payload Inspector &amp; Sync Queue</h2>
+            <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FACC15] text-[#0A2540]">LIVE</span>
+          </div>
+          <p class="text-xs text-[#94B3D6]">POS Invoice, Item, POS Closing Entry JSON &amp; Batch Sync</p>
+        </div>
+        <button data-close-modal="inspectorDrawer" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="px-4 pt-2 border-b border-crisp surface-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button data-insp-tab="invoice" class="insp-tab px-2.5 py-2 text-xs font-bold border-b-2 border-[#134E9B] ink-primary cursor-pointer whitespace-nowrap">POS Invoice</button>
+          <button data-insp-tab="item" class="insp-tab px-2.5 py-2 text-xs font-medium border-b-2 border-transparent ink-muted cursor-pointer whitespace-nowrap">Recent Item</button>
+          <button data-insp-tab="closing" class="insp-tab px-2.5 py-2 text-xs font-medium border-b-2 border-transparent ink-muted cursor-pointer whitespace-nowrap">POS Closing</button>
+          <button data-insp-tab="queue" class="insp-tab px-2.5 py-2 text-xs font-medium border-b-2 border-transparent ink-muted cursor-pointer whitespace-nowrap flex items-center gap-1">
+            <span>Sync Queue</span>
+            <span id="inspQueueBadge" class="font-mono-num text-[10px] font-bold px-1.5 rounded bg-[#FACC15] text-[#0A2540]">0</span>
+          </button>
+        </div>
+        <button id="copyInspBtn" type="button" class="tactile mb-1.5 px-2.5 py-1 rounded border border-strong surface font-mono-num text-[11px] font-bold ink-primary cursor-pointer">Copy JSON</button>
+      </div>
+
+      <div class="flex-1 overflow-auto p-5 blueprint-canvas">
+        <pre id="inspCodePre" class="font-mono-num text-[11.5px] leading-relaxed whitespace-pre-wrap break-words"></pre>
+        <div id="inspQueuePanel" class="hidden space-y-3">
+          <div class="p-3 rounded border border-crisp surface flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-xs ink-primary">ERPNext Sync Log &amp; Offline Queue</div>
+              <div class="text-[11px] ink-muted">Tracks POST/PUT Item &amp; POS Invoice records</div>
+            </div>
+            <button id="batchSyncBtn" type="button" class="tactile btn-yellow px-3.5 py-2 rounded text-xs font-bold cursor-pointer disabled:opacity-45">
+              Batch Sync All
+            </button>
+          </div>
+          <div id="inspSyncList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL G: ERPNEXT API CONFIG
+       ======================================================================= -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <h2 class="font-bold text-base">ERPNext API &amp; Terminal Config</h2>
+          <p class="text-xs text-[#94B3D6]">Frappe v14/v15 Token Authentication</p>
+        </div>
+        <button data-close-modal="configModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="border-2 border-crisp rounded p-3 cursor-pointer flex items-start gap-2 surface-2 has-[:checked]:border-[#134E9B]">
+            <input type="radio" name="cfgMode" value="demo" class="mt-0.5 accent-[#134E9B]" checked />
+            <div>
+              <div class="font-bold ink-primary">Demo Mode</div>
+              <div class="text-[11px] ink-muted">Simulated REST + localStorage</div>
+            </div>
+          </label>
+          <label class="border-2 border-crisp rounded p-3 cursor-pointer flex items-start gap-2 surface-2 has-[:checked]:border-[#134E9B]">
+            <input type="radio" name="cfgMode" value="live" class="mt-0.5 accent-[#134E9B]" />
+            <div>
+              <div class="font-bold ink-primary">Live REST API</div>
+              <div class="text-[11px] ink-muted">Direct fetch() to ERPNext</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded border border-[#CA8A04]" style="background-color: var(--yellow-soft);">
+          <div>
+            <div class="font-bold ink-primary">Simulate Offline Mode</div>
+            <div class="text-[11px] ink-secondary">Queue New Items, Edits &amp; POS Invoices locally for batch sync</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="cfgOffline" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 rounded-full bg-slate-400 peer-checked:bg-[#D97706] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-bold mb-1 ink-secondary">Frappe / ERPNext Site URL</label>
+            <input id="cfgUrl" type="url" class="w-full surface-2 border border-crisp rounded px-3 py-2 font-mono-num ink-primary" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 ink-secondary">API Key</label>
+            <input id="cfgKey" type="text" class="w-full surface-2 border border-crisp rounded px-3 py-2 font-mono-num ink-primary" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 ink-secondary">API Secret</label>
+            <input id="cfgSecret" type="password" class="w-full surface-2 border border-crisp rounded px-3 py-2 font-mono-num ink-primary" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 ink-secondary">Company</label>
+            <input id="cfgCompany" type="text" class="w-full surface-2 border border-crisp rounded px-3 py-2 ink-primary" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 ink-secondary">Default Warehouse</label>
+            <input id="cfgWh" type="text" class="w-full surface-2 border border-crisp rounded px-3 py-2 font-mono-num ink-primary" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 ink-secondary">Currency</label>
+            <select id="cfgCurrency" class="w-full surface-2 border border-crisp rounded px-3 py-2 font-mono-num ink-primary">
+              <option value="PHP">PHP (₱)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1 ink-secondary">POS Profile</label>
+            <select id="cfgProfile" class="w-full surface-2 border border-crisp rounded px-3 py-2 ink-primary">
+              <option value="Main Hardware Counter">Main Hardware Counter</option>
+              <option value="Contractors Depot">Contractors Depot</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="testConnOut" class="hidden p-3 rounded border border-crisp font-mono-num text-[11px]"></div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-crisp surface-2 flex items-center justify-between">
+        <button id="testConnBtn" type="button" class="tactile btn-cobalt px-3.5 py-2 rounded text-xs font-bold cursor-pointer">Test Connection</button>
+        <div class="flex items-center gap-2">
+          <button data-close-modal="configModal" type="button" class="px-3 py-2 rounded text-xs font-bold ink-secondary cursor-pointer">Cancel</button>
+          <button id="saveCfgBtn" type="button" class="tactile btn-yellow px-4 py-2 rounded text-xs font-bold cursor-pointer">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL H: SHIFT SUMMARY & POS CLOSING ENTRY
+       ======================================================================= -->
+  <div id="shiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <h2 class="font-bold text-base">Shift Summary &amp; POS Closing Entry</h2>
+          <p class="font-mono-num text-xs text-[#94B3D6]">Opening Entry: POS-OPE-2026-HW08</p>
+        </div>
+        <button data-close-modal="shiftModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded border border-crisp surface-2">
+            <div class="text-[10px] uppercase font-bold ink-muted">Gross Sales</div>
+            <div id="shGross" class="font-mono-num text-base font-bold mt-0.5 ink-primary">₱0.00</div>
+          </div>
+          <div class="p-3 rounded border border-crisp surface-2">
+            <div class="text-[10px] uppercase font-bold ink-muted">Total VAT</div>
+            <div id="shVat" class="font-mono-num text-base font-bold mt-0.5 ink-primary">₱0.00</div>
+          </div>
+          <div class="p-3 rounded border border-crisp surface-2">
+            <div class="text-[10px] uppercase font-bold ink-muted">POS Invoices</div>
+            <div id="shCount" class="font-mono-num text-base font-bold mt-0.5 ink-primary">0</div>
+          </div>
+          <div class="p-3 rounded border border-crisp surface-2">
+            <div class="text-[10px] uppercase font-bold ink-muted">Queued Sync</div>
+            <div id="shQueued" class="font-mono-num text-base font-bold mt-0.5" style="color: var(--amber);">0</div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-[10px] uppercase tracking-wider font-bold ink-muted mb-2">Sales by Mode of Payment</h3>
+          <div id="shPayModes" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <h3 class="text-[10px] uppercase tracking-wider font-bold ink-muted mb-2">Session Invoices</h3>
+          <div id="shTxList" class="border border-crisp rounded divide-y divide-[var(--border-crisp)] max-h-44 overflow-y-auto"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-crisp surface-2 flex items-center justify-between">
+        <button id="shBatchSyncBtn" type="button" class="tactile btn-cobalt px-3.5 py-2 rounded text-xs font-bold cursor-pointer">Batch Sync Queued</button>
+        <button data-close-modal="shiftModal" type="button" class="px-4 py-2 rounded border border-strong surface text-xs font-bold ink-primary cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL I: KEYBOARD SHORTCUTS CHEAT SHEET ([?])
+       ======================================================================= -->
+  <div id="shortcutsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06182B]/75 p-4 anim-fade">
+    <div class="surface border-2 border-[#134E9B] rounded-lg w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden anim-modal" style="box-shadow: var(--shadow-modal);">
+      <div class="px-5 py-3.5 text-white border-b border-[#163A63] flex items-center justify-between" style="background-color: var(--navy-header);">
+        <div>
+          <h2 class="font-bold text-base">IRONGRID Keyboard Shortcuts</h2>
+          <p class="text-xs text-[#94B3D6]">Fast counter navigation &amp; barcode scanning</p>
+        </div>
+        <button data-close-modal="shortcutsModal" type="button" class="px-2.5 py-1 rounded bg-[#123359] text-white font-bold cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="border border-crisp rounded divide-y divide-[var(--border-crisp)] surface-2">
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Focus &amp; Select Search / Barcode</span>
+            <div class="flex gap-1 font-mono-num"><kbd class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">F2</kbd><kbd class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">Ctrl+K</kbd><kbd class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">/</kbd></div>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Navigate Hardware Grid (2D)</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-white font-bold">&uarr; &darr; &larr; &rarr;</kbd>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Add Barcode Match / Highlighted Item</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">Enter</kbd>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Open Full Selected Item Detail Modal</span>
+            <div class="flex gap-1 font-mono-num"><kbd class="px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">F3</kbd><kbd class="px-1.5 py-0.5 rounded bg-[#0A2540] text-white font-bold">Shift+Enter</kbd></div>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Add New Item to ERPNext</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">F4</kbd>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Hold / Park Active Cart</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-white font-bold">F6</kbd>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Split-Payment Checkout</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">F9</kbd>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Close Modal / Clear Search</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-white font-bold">Esc</kbd>
+          </div>
+          <div class="px-3 py-2 flex justify-between items-center">
+            <span class="font-semibold ink-primary">Show Shortcuts Cheat Sheet</span>
+            <kbd class="font-mono-num px-1.5 py-0.5 rounded bg-[#0A2540] text-[#FACC15] font-bold">?</kbd>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-crisp surface-2 flex justify-end">
+        <button data-close-modal="shortcutsModal" type="button" class="tactile btn-yellow px-4 py-1.5 rounded text-xs font-bold cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       IRONGRID APPLICATION ENGINE (PLAIN ES6 JAVASCRIPT)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'irongrid_erpnext_pos_v3';
+
+      /* ---------------------------------------------------------------------
+         1. SEED DATA: 16 PHILIPPINE HARDWARE SKUs & ERPNEXT CUSTOMERS
+         --------------------------------------------------------------------- */
+      const CATEGORIES = [
+        'All',
+        'Power Tools',
+        'Electrical',
+        'Plumbing',
+        'Paints',
+        'Lumber & Cement',
+        'Fasteners & Hand Tools',
+      ];
+
+      const PROFILE_WH = {
+        'Main Hardware Counter': 'Main WH - IG',
+        'Contractors Depot': 'Contractors Yard - IG',
+      };
+
+      const CUSTOMERS = [
+        { name: 'Walk-in Customer', price_list: 'Standard Selling', terms: 'COD' },
+        { name: 'BuildRight Contractors Inc.', price_list: 'Contractor Rate', terms: 'NET 30' },
+        { name: 'Metro Builders Corp.', price_list: 'Wholesale Selling', terms: 'NET 30' },
+        { name: 'Engr. Marco Villanueva', price_list: 'Contractor Rate', terms: 'NET 15' },
+        { name: 'Bicol Infra & Civil Works', price_list: 'Institutional Rate', terms: 'NET 45' },
+      ];
+
+      const SEED_CATALOG = [
+        {
+          item_code: 'HW-PT-001',
+          barcode: '4800100100011',
+          item_name: 'Makita 18V Cordless Hammer Drill (DHP482)',
+          item_group: 'Power Tools',
+          brand: 'Makita',
+          stock_uom: 'Pc',
+          standard_rate: 8650.0,
+          valuation_rate: 6950.0,
+          actual_qty: 14,
+          reorder_level: 5,
+          bin_location: 'Aisle A-01',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: '18V LXT Cordless Hammer Driver-Drill, 62Nm max torque, 2-speed (0-600/0-1,900 RPM), 13mm keyless chuck, twin LED job light, includes 2x 3.0Ah batteries & charger.',
+        },
+        {
+          item_code: 'HW-PT-002',
+          barcode: '4800100100028',
+          item_name: 'Bosch 4" Angle Grinder 750W (GWS 750)',
+          item_group: 'Power Tools',
+          brand: 'Bosch',
+          stock_uom: 'Pc',
+          standard_rate: 3150.0,
+          valuation_rate: 2480.0,
+          actual_qty: 6,
+          reorder_level: 8,
+          bin_location: 'Aisle A-02',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: '750W heavy-duty motor, 100mm (4") disc diameter, 11,000 RPM no-load speed, M10 spindle thread, burst-proof guard & ergonomic 56mm slim grip.',
+        },
+        {
+          item_code: 'HW-PN-003',
+          barcode: '4800200100035',
+          item_name: 'Boysen Permacoat Latex White 4L',
+          item_group: 'Paints',
+          brand: 'Boysen',
+          stock_uom: 'Gal',
+          standard_rate: 815.0,
+          valuation_rate: 655.0,
+          actual_qty: 38,
+          reorder_level: 12,
+          bin_location: 'Aisle P-01',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'B-701 100% Acrylic Flat Latex Paint White (4 Liters). Coverage 25-30 sq.m/4L/coat. Low odor, alkali-resistant for interior & exterior concrete.',
+        },
+        {
+          item_code: 'HW-PN-004',
+          barcode: '4800200100042',
+          item_name: 'Boysen Quick Drying Enamel Gloss White 4L',
+          item_group: 'Paints',
+          brand: 'Boysen',
+          stock_uom: 'Gal',
+          standard_rate: 885.0,
+          valuation_rate: 710.0,
+          actual_qty: 24,
+          reorder_level: 10,
+          bin_location: 'Aisle P-02',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'B-600 Alkyd-based Quick Drying Enamel Gloss White (4L). High-gloss weather-resistant finish for wood doors, steel gates, and metal trim.',
+        },
+        {
+          item_code: 'HW-LC-005',
+          barcode: '4800300100059',
+          item_name: 'Holcim Excel Portland Cement 40kg',
+          item_group: 'Lumber & Cement',
+          brand: 'Holcim',
+          stock_uom: 'Bag',
+          standard_rate: 248.0,
+          valuation_rate: 214.0,
+          actual_qty: 190,
+          reorder_level: 50,
+          bin_location: 'Yard Bay 01',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Type 1P Portland-Pozzolan General Purpose Cement, 40kg bag. ASTM C595 compliant for structural slabs, columns, beams, and masonry plastering.',
+        },
+        {
+          item_code: 'HW-LC-006',
+          barcode: '4800300100066',
+          item_name: 'Pag-asa Steel Deformed Bar 10mm x 6m',
+          item_group: 'Lumber & Cement',
+          brand: 'Pag-asa Steel',
+          stock_uom: 'Pc',
+          standard_rate: 172.0,
+          valuation_rate: 145.0,
+          actual_qty: 240,
+          reorder_level: 60,
+          bin_location: 'Yard Bay 04',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'PNS 49 Grade 40 Weldable Deformed Steel Reinforcing Bar, 10mm nominal diameter x 6.0m standard length, min yield strength 275 MPa.',
+        },
+        {
+          item_code: 'HW-LC-007',
+          barcode: '4800300100073',
+          item_name: 'Santa Clara Marine Plywood 3/4" (4x8)',
+          item_group: 'Lumber & Cement',
+          brand: 'Santa Clara',
+          stock_uom: 'Sheet',
+          standard_rate: 1420.0,
+          valuation_rate: 1185.0,
+          actual_qty: 42,
+          reorder_level: 15,
+          bin_location: 'Yard Bay 07',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: '18mm (3/4") 4ft x 8ft WBP Phenolic Glue Marine Plywood, 9-ply hardwood core, boil-proof grade for cabinetry, roofing, and concrete formworks.',
+        },
+        {
+          item_code: 'HW-PL-008',
+          barcode: '4800400100080',
+          item_name: 'Neltex PVC Pipe Blue 1/2" x 3m (Sch 40)',
+          item_group: 'Plumbing',
+          brand: 'Neltex',
+          stock_uom: 'Pc',
+          standard_rate: 135.0,
+          valuation_rate: 102.0,
+          actual_qty: 74,
+          reorder_level: 20,
+          bin_location: 'Aisle C-01',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Neltex PowerLine Potable Water uPVC Pipe, 20mm (1/2") x 3.0m, Schedule 40, NSF-certified lead-free pressure pipe for cold water supply.',
+        },
+        {
+          item_code: 'HW-PL-009',
+          barcode: '4800400100097',
+          item_name: 'Kitz Brass Gate Valve 1/2" (Class 125)',
+          item_group: 'Plumbing',
+          brand: 'Kitz',
+          stock_uom: 'Pc',
+          standard_rate: 325.0,
+          valuation_rate: 245.0,
+          actual_qty: 7,
+          reorder_level: 10,
+          bin_location: 'Bin C-11',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Forged Brass Threaded Gate Valve 1/2" BSP female, Class 125, non-rising stem, max working pressure 200 PSI WOG / 125 PSI saturated steam.',
+        },
+        {
+          item_code: 'HW-EL-010',
+          barcode: '4800500100103',
+          item_name: 'Phelps Dodge THHN Wire #12 (3.5mm²)',
+          item_group: 'Electrical',
+          brand: 'Phelps Dodge',
+          stock_uom: 'Meter',
+          standard_rate: 34.0,
+          valuation_rate: 26.5,
+          actual_qty: 340,
+          reorder_level: 75,
+          bin_location: 'Aisle E-01',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: '3.5mm² (#12 AWG) Stranded Pure Copper THHN/THWN-2 Building Wire, 600V, 90°C heat & oil-resistant nylon jacket. Supports decimal Meter cutting.',
+        },
+        {
+          item_code: 'HW-EL-011',
+          barcode: '4800500100110',
+          item_name: 'Firefly LED Bulb 15W Daylight E27',
+          item_group: 'Electrical',
+          brand: 'Firefly',
+          stock_uom: 'Pc',
+          standard_rate: 165.0,
+          valuation_rate: 118.0,
+          actual_qty: 64,
+          reorder_level: 20,
+          bin_location: 'Aisle E-04',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: '15W E27 LED Bulb, 6500K Daylight, 1,500 Lumens, 220-240V AC, 20,000 hrs rated life, built-in surge protection, flicker-free driver.',
+        },
+        {
+          item_code: 'HW-EL-012',
+          barcode: '4800500100127',
+          item_name: 'Schneider Easy9 Circuit Breaker 20A 2P',
+          item_group: 'Electrical',
+          brand: 'Schneider',
+          stock_uom: 'Pc',
+          standard_rate: 485.0,
+          valuation_rate: 375.0,
+          actual_qty: 0,
+          reorder_level: 10,
+          bin_location: 'Bin E-08',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Easy9 2-Pole 20A Plug-in Miniature Circuit Breaker, 230/400V AC, 10kA breaking capacity, thermal-magnetic trip curve C, IEC 60898-1.',
+        },
+        {
+          item_code: 'HW-FH-013',
+          barcode: '4800600100134',
+          item_name: 'Stanley PowerLock Tape Measure 5m',
+          item_group: 'Fasteners & Hand Tools',
+          brand: 'Stanley',
+          stock_uom: 'Pc',
+          standard_rate: 355.0,
+          valuation_rate: 268.0,
+          actual_qty: 31,
+          reorder_level: 10,
+          bin_location: 'Aisle B-02',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Stanley PowerLock 5m / 16ft Tape Measure, 19mm Mylar-coated steel blade, chrome high-impact ABS case, Tru-Zero 3-rivet end hook.',
+        },
+        {
+          item_code: 'HW-FH-014',
+          barcode: '4800600100141',
+          item_name: 'Common Wire Nails 3" (CW-3)',
+          item_group: 'Fasteners & Hand Tools',
+          brand: 'Generic',
+          stock_uom: 'Kg',
+          standard_rate: 88.0,
+          valuation_rate: 67.0,
+          actual_qty: 95,
+          reorder_level: 25,
+          bin_location: 'Bin B-04',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Polished Carbon Steel Common Wire Nails 3-inch (75mm, Gauge 9), diamond point for framing and rough carpentry. Supports decimal Kg weighing.',
+        },
+        {
+          item_code: 'HW-FH-015',
+          barcode: '4800600100158',
+          item_name: 'Heavy-Duty Expansion Bolt 3/8" x 3"',
+          item_group: 'Fasteners & Hand Tools',
+          brand: 'Hilti-Spec',
+          stock_uom: 'Pc',
+          standard_rate: 28.0,
+          valuation_rate: 19.5,
+          actual_qty: 8,
+          reorder_level: 25,
+          bin_location: 'Bin B-09',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Zinc-Plated Steel Shield Anchor Wedge Expansion Bolt 3/8" x 3" (10x75mm), high shear & pull-out load rating for structural concrete anchoring.',
+        },
+        {
+          item_code: 'HW-LC-016',
+          barcode: '4800300100165',
+          item_name: 'Heavy-Duty Blue/Orange Tarpaulin 12x16ft',
+          item_group: 'Lumber & Cement',
+          brand: 'Sakura',
+          stock_uom: 'Pc',
+          standard_rate: 695.0,
+          valuation_rate: 520.0,
+          actual_qty: 19,
+          reorder_level: 8,
+          bin_location: 'Yard Bay 09',
+          is_stock_item: 1,
+          sync_status: 'Synced',
+          description: 'Waterproof UV-stabilized laminated PE Blue/Orange Tarpaulin 12x16ft, rope-reinforced heat-sealed hems with rust-proof aluminum eyelets every 3ft.',
+        },
+      ];
+
+      /* ---------------------------------------------------------------------
+         2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+         --------------------------------------------------------------------- */
+      const DEFAULT_STATE = {
+        theme: 'light',
+        invoiceSeq: 1,
+        config: {
+          mode: 'demo',
+          offlineMode: false,
+          siteUrl: 'https://erp.irongridhardware.com',
+          apiKey: '9c4e7a1f3b8d2e0',
+          apiSecret: 'h4w9m2p6v1x8z3q',
+          company: 'IRONGRID Hardware & Construction Supply',
+          warehouse: 'Main WH - IG',
+          currency: 'PHP',
+          posProfile: 'Main Hardware Counter',
+        },
+        catalog: JSON.parse(JSON.stringify(SEED_CATALOG)),
+        activeCategory: 'All',
+        searchQuery: '',
+        inStockOnly: false,
+        sortBy: 'default',
+        selectedItemCode: SEED_CATALOG[0].item_code,
+        detailItemCode: null,
+        selectedCustomer: CUSTOMERS[0],
+        orderRefNote: '',
+        cart: [],
+        vatMode: 'vat_inc',
+        discountVal: 0,
+        discountType: 'pct',
+        heldOrders: [],
+        transactions: [],
+        syncLog: [],
+        lastItemPayload: null,
+        paymentRows: [{ mode: 'Cash', amount: 0, reference: '' }],
+        activeInspTab: 'invoice',
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+            catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0 ? parsed.catalog : JSON.parse(JSON.stringify(SEED_CATALOG)),
+          };
+          merged.selectedItemCode = merged.catalog[0]?.item_code || null;
+          merged.selectedCustomer = CUSTOMERS[0];
+          return merged;
+        } catch {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              theme: state.theme,
+              invoiceSeq: state.invoiceSeq,
+              config: state.config,
+              catalog: state.catalog,
+              heldOrders: state.heldOrders,
+              transactions: state.transactions,
+              syncLog: state.syncLog,
+              lastItemPayload: state.lastItemPayload,
+            })
+          );
+        } catch (err) {
+          console.warn('localStorage save skipped:', err);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         3. CURRENCY, MATH, BARCODE SVG & UTILITIES
+         --------------------------------------------------------------------- */
+      const CURRENCY = {
+        PHP: { sym: '₱', mult: 1, denoms: [500, 1000, 2000, 5000] },
+        USD: { sym: '$', mult: 0.018, denoms: [20, 50, 100, 200] },
+      };
+
+      const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+      const getSym = () => CURRENCY[state.config.currency].sym;
+      const toDisplayRate = (phpRate) => round2(Number(phpRate || 0) * CURRENCY[state.config.currency].mult);
+      const fromDisplayRate = (dispRate) => round2(Number(dispRate || 0) / CURRENCY[state.config.currency].mult);
+      const formatMoney = (amt) => `${getSym()}${Number(amt || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      function showToast(msg, type = 'info') {
+        const colors = {
+          success: { bg: '#059669', fg: '#FFFFFF' },
+          warning: { bg: '#FACC15', fg: '#0A2540' },
+          error: { bg: '#DC2626', fg: '#FFFFFF' },
+          info: { bg: '#0A2540', fg: '#FFFFFF' },
+        };
+        const c = colors[type] || colors.info;
+        const el = document.createElement('div');
+        el.className = 'px-3.5 py-2 rounded shadow-lg font-medium text-xs flex items-center gap-2 anim-modal';
+        el.style.backgroundColor = c.bg;
+        el.style.color = c.fg;
+        el.textContent = msg;
+        const container = document.getElementById('toastContainer');
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 180ms ease';
+          setTimeout(() => el.remove(), 190);
+        }, 2500);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied to clipboard!', 'success');
+        } catch {
+          showToast('Copy failed.', 'warning');
+        }
+      }
+
+      function syntaxHighlightJSON(obj) {
+        const str = JSON.stringify(obj, null, 2)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return str.replace(
+          /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+          (m) => {
+            let cls = 'json-number';
+            if (/^"/.test(m)) cls = /:$/.test(m) ? 'json-key' : 'json-string';
+            else if (/true|false|null/.test(m)) cls = 'json-bool';
+            return `<span class="${cls}">${m}</span>`;
+          }
+        );
+      }
+
+      function buildBarcodeSVG(code) {
+        const clean = String(code || '4800000000000');
+        let x = 4;
+        const rects = [];
+        for (let i = 0; i < clean.length; i++) {
+          const d = clean.charCodeAt(i) % 10;
+          const w1 = (d % 3) + 1;
+          const g1 = ((d + 1) % 2) + 1;
+          const w2 = ((d + 2) % 2) + 1;
+          const g2 = ((d + 3) % 2) + 1.5;
+          rects.push(`<rect x="${x}" y="0" width="${w1}" height="40" fill="#0A2540"/>`);
+          x += w1 + g1;
+          rects.push(`<rect x="${x}" y="0" width="${w2}" height="40" fill="#0A2540"/>`);
+          x += w2 + g2;
+        }
+        const totalW = Math.max(168, Math.ceil(x + 4));
+        return `<svg width="${totalW}" height="42" viewBox="0 0 ${totalW} 42" xmlns="http://www.w3.org/2000/svg">${rects.join('')}</svg>`;
+      }
+
+      function getCategoryIcon(cat) {
+        const icons = {
+          'Power Tools': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"></path></svg>',
+          'Electrical': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+          'Plumbing': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>',
+          'Paints': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2z"></path><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+          'Lumber & Cement': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>',
+          'Fasteners & Hand Tools': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>',
+        };
+        return icons[cat] || icons['Fasteners & Hand Tools'];
+      }
+
+      /* ---------------------------------------------------------------------
+         4. TOTALS & ERPNEXT PAYLOAD BUILDERS
+         --------------------------------------------------------------------- */
+      function calculateTotals() {
+        const lineSum = state.cart.reduce((s, line) => s + round2(line.qty * line.rate), 0);
+        const discIn = Math.max(0, Number(state.discountVal) || 0);
+        const discountAmt = state.discountType === 'pct' ? round2(lineSum * (Math.min(100, discIn) / 100)) : round2(Math.min(lineSum, discIn));
+        const afterDisc = round2(Math.max(0, lineSum - discountAmt));
+
+        let subtotal = afterDisc;
+        let vatAmt = 0;
+        let grandTotal = afterDisc;
+        let vatLabel = 'VAT Exempt (0%)';
+
+        if (state.vatMode === 'vat_inc') {
+          subtotal = round2(afterDisc / 1.12);
+          vatAmt = round2(afterDisc - subtotal);
+          grandTotal = afterDisc;
+          vatLabel = 'PH 12% VAT (Inclusive)';
+        } else if (state.vatMode === 'vat_exc') {
+          subtotal = afterDisc;
+          vatAmt = round2(afterDisc * 0.12);
+          grandTotal = round2(afterDisc + vatAmt);
+          vatLabel = 'PH 12% VAT (Exclusive)';
+        }
+
+        return { lineSum: round2(lineSum), discountAmt, subtotal, vatAmt, grandTotal, vatLabel };
+      }
+
+      function buildItemDocPayload(item) {
+        return {
+          doctype: 'Item',
+          item_code: item.item_code,
+          item_name: item.item_name,
+          item_group: item.item_group,
+          brand: item.brand || 'Generic',
+          stock_uom: item.stock_uom,
+          is_stock_item: item.is_stock_item ?? 1,
+          standard_rate: toDisplayRate(item.standard_rate),
+          valuation_rate: toDisplayRate(item.valuation_rate || 0),
+          opening_stock: item.actual_qty,
+          custom_bin_location: item.bin_location || 'Aisle A-01',
+          description: item.description || '',
+          ...(item.barcode ? { barcodes: [{ barcode: item.barcode, barcode_type: 'EAN' }] } : {}),
+          item_defaults: [{ company: state.config.company, default_warehouse: state.config.warehouse }],
+        };
+      }
+
+      function buildPosInvoicePayload(payments = null) {
+        const t = calculateTotals();
+        const today = new Date().toISOString().split('T')[0];
+        const payList = (payments || [{ mode: 'Cash', amount: t.grandTotal, reference: '' }])
+          .filter((p) => Number(p.amount) > 0)
+          .map((p) => ({
+            mode_of_payment: p.mode,
+            amount: round2(p.amount),
+            ...(p.reference ? { reference_no: p.reference } : {}),
+          }));
+
+        return {
+          doctype: 'POS Invoice',
+          is_pos: 1,
+          pos_profile: state.config.posProfile,
+          company: state.config.company,
+          customer: state.selectedCustomer.name,
+          posting_date: today,
+          currency: state.config.currency,
+          selling_price_list: state.selectedCustomer.price_list,
+          set_warehouse: state.config.warehouse,
+          update_stock: 1,
+          ...(state.orderRefNote ? { po_no: state.orderRefNote } : {}),
+          items: state.cart.map((l) => ({
+            item_code: l.item_code,
+            item_name: l.item_name,
+            qty: Number(l.qty),
+            uom: l.uom,
+            rate: round2(l.rate),
+            amount: round2(l.qty * l.rate),
+            warehouse: state.config.warehouse,
+          })),
+          additional_discount_percentage: state.discountType === 'pct' ? Number(state.discountVal) || 0 : 0,
+          discount_amount: t.discountAmt,
+          taxes:
+            state.vatMode === 'vat_exempt'
+              ? []
+              : [
+                  {
+                    charge_type: 'On Net Total',
+                    account_head: 'Output VAT 12% - IG',
+                    description: t.vatLabel,
+                    rate: 12,
+                    included_in_print_rate: state.vatMode === 'vat_inc' ? 1 : 0,
+                    tax_amount: t.vatAmt,
+                  },
+                ],
+          net_total: t.subtotal,
+          total_taxes_and_charges: t.vatAmt,
+          grand_total: t.grandTotal,
+          payments: payList,
+        };
+      }
+
+      function buildPosClosingPayload() {
+        const gross = round2(state.transactions.reduce((s, tx) => s + tx.totals.grandTotal, 0));
+        const net = round2(state.transactions.reduce((s, tx) => s + tx.totals.subtotal, 0));
+        const byMode = {};
+        state.transactions.forEach((tx) => {
+          tx.payments.forEach((p) => {
+            byMode[p.mode] = round2((byMode[p.mode] || 0) + Number(p.amount));
+          });
+        });
+        return {
+          doctype: 'POS Closing Entry',
+          pos_opening_entry: 'POS-OPE-2026-HW08',
+          company: state.config.company,
+          pos_profile: state.config.posProfile,
+          period_end_date: new Date().toISOString().replace('T', ' ').slice(0, 19),
+          grand_total: gross,
+          net_total: net,
+          pos_transactions: state.transactions.map((tx) => ({
+            pos_invoice: tx.id,
+            posting_date: tx.dateISO,
+            customer: tx.customer,
+            grand_total: tx.totals.grandTotal,
+          })),
+          payment_reconciliation: Object.entries(byMode).map(([mode, amt]) => ({
+            mode_of_payment: mode,
+            expected_amount: amt,
+            closing_amount: amt,
+          })),
+        };
+      }
+
+      /* ---------------------------------------------------------------------
+         5. FILTERING, SORTING & GRID COLUMN CALCULATION
+         --------------------------------------------------------------------- */
+      function getFilteredCatalog() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.catalog.filter((item) => {
+          if (state.activeCategory !== 'All' && item.item_group !== state.activeCategory) return false;
+          if (state.inStockOnly && item.actual_qty <= 0) return false;
+          if (q) {
+            const hay = `${item.item_name} ${item.item_code} ${item.barcode || ''} ${item.brand || ''} ${item.item_group} ${item.bin_location || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (state.sortBy === 'name_asc') list = [...list].sort((a, b) => a.item_name.localeCompare(b.item_name));
+        else if (state.sortBy === 'price_asc') list = [...list].sort((a, b) => a.standard_rate - b.standard_rate);
+        else if (state.sortBy === 'price_desc') list = [...list].sort((a, b) => b.standard_rate - a.standard_rate);
+        else if (state.sortBy === 'stock_asc') list = [...list].sort((a, b) => a.actual_qty - b.actual_qty);
+        return list;
+      }
+
+      function getGridColumnCount() {
+        const grid = document.getElementById('catalogGrid');
+        if (!grid) return 4;
+        const style = window.getComputedStyle(grid);
+        const cols = style.gridTemplateColumns.split(' ').filter(Boolean).length;
+        return Math.max(1, cols);
+      }
+
+      /* ---------------------------------------------------------------------
+         6. UI RENDERERS
+         --------------------------------------------------------------------- */
+      function renderCategories() {
+        document.getElementById('categoryTabs').innerHTML = CATEGORIES.map((cat) => {
+          const active = state.activeCategory === cat;
+          return `<button type="button" data-cat="${cat}"
+            class="tactile px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap cursor-pointer ${
+              active ? 'btn-cobalt shadow-sm' : 'surface-2 ink-secondary border border-crisp hover:border-[#134E9B]'
+            }">${cat}</button>`;
+        }).join('');
+      }
+
+      function getStockBadge(item) {
+        if (item.actual_qty <= 0) {
+          return `<span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:var(--crimson-soft);color:var(--crimson);">OUT</span>`;
+        }
+        const reorder = item.reorder_level ?? 10;
+        if (item.actual_qty <= reorder) {
+          return `<span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:var(--amber-soft);color:var(--amber);">${item.actual_qty} ${item.stock_uom}</span>`;
+        }
+        return `<span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:var(--emerald-soft);color:var(--emerald);">${item.actual_qty} ${item.stock_uom}</span>`;
+      }
+
+      function renderCatalog() {
+        const grid = document.getElementById('catalogGrid');
+        const items = getFilteredCatalog();
+
+        if (items.length > 0 && !items.some((i) => i.item_code === state.selectedItemCode)) {
+          state.selectedItemCode = items[0].item_code;
+        }
+
+        document.getElementById('catalogCountLabel').textContent = items.length;
+        document.getElementById('activeWarehouseBadge').textContent = state.config.warehouse;
+
+        if (items.length === 0) {
+          grid.className = 'h-full flex items-center justify-center';
+          grid.innerHTML = `
+            <div class="text-center py-12 space-y-2 ink-muted">
+              <div class="font-mono-num text-xs font-bold uppercase tracking-wider">No Matching Hardware Items</div>
+              <p class="text-xs">Try another search or create this SKU directly in ERPNext.</p>
+              <button type="button" id="emptyAddBtn" class="tactile btn-yellow px-3.5 py-1.5 rounded text-xs font-bold cursor-pointer">+ Add Item to ERPNext</button>
+            </div>`;
+          const eb = document.getElementById('emptyAddBtn');
+          if (eb) eb.addEventListener('click', openAddItemModal);
+          renderSelectedSpecBar();
+          return;
+        }
+
+        grid.className = 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5';
+        grid.innerHTML = items
+          .map((item) => {
+            const isSelected = item.item_code === state.selectedItemCode;
+            const isOos = item.actual_qty <= 0;
+            const price = formatMoney(toDisplayRate(item.standard_rate));
+            return `
+              <div data-card-sku="${item.item_code}"
+                class="hw-card ${isSelected ? 'is-selected' : ''} ${isOos ? 'opacity-70' : ''} rounded-md p-3 flex flex-col justify-between min-h-[154px] cursor-pointer">
+                <!-- Top: Icon + Stock Badge + Eye Icon -->
+                <div class="flex items-start justify-between gap-1">
+                  <div class="flex items-center gap-1.5">
+                    <div class="w-7 h-7 rounded bg-[#134E9B] text-white flex items-center justify-center shrink-0">
+                      ${getCategoryIcon(item.item_group)}
+                    </div>
+                    ${item.isNew ? '<span class="font-mono-num text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#FACC15] text-[#0A2540]">NEW</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${getStockBadge(item)}
+                    <button type="button" data-eye-sku="${item.item_code}" title="View Full Specs (F3)"
+                      class="tactile p-1 rounded border border-crisp surface-2 hover:border-[#134E9B] text-[#134E9B] dark:text-[#60A5FA] cursor-pointer">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Middle: SKU, Brand, Name, Bin -->
+                <div class="mt-2">
+                  <div class="flex items-center justify-between gap-1 font-mono-num text-[10px] ink-muted">
+                    <span>${item.item_code}</span>
+                    <span class="truncate font-sans font-bold text-[#134E9B] dark:text-[#60A5FA]">${item.brand || 'Generic'}</span>
+                  </div>
+                  <div class="font-bold text-xs leading-snug mt-0.5 line-clamp-2 ink-primary">${item.item_name}</div>
+                  <div class="text-[10px] ink-muted truncate mt-0.5">${item.item_group} &middot; ${item.bin_location || 'Aisle A-01'}</div>
+                </div>
+
+                <!-- Bottom: Price + UOM + Quick + Add -->
+                <div class="mt-2 pt-2 border-t border-crisp flex items-center justify-between gap-1">
+                  <div class="min-w-0">
+                    <span class="font-mono-num text-sm font-bold ink-primary">${price}</span>
+                    <span class="font-mono-num text-[10px] ink-muted">/${item.stock_uom}</span>
+                  </div>
+                  <button type="button" data-add-sku="${item.item_code}" ${isOos ? 'disabled' : ''}
+                    class="tactile ${isOos ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'btn-yellow cursor-pointer'} px-2 py-1 rounded text-[11px] font-bold shrink-0">
+                    + Add
+                  </button>
+                </div>
+              </div>`;
+          })
+          .join('');
+
+        renderSelectedSpecBar();
+      }
+
+      function renderSelectedSpecBar() {
+        const bar = document.getElementById('selectedSpecBar');
+        const item = state.catalog.find((i) => i.item_code === state.selectedItemCode);
+        if (!item) {
+          bar.innerHTML = `<div class="text-xs font-mono-num text-[#94B3D6]">Select any hardware item to inspect SKU, bin location, stock, cost &amp; margin.</div>`;
+          return;
+        }
+
+        const sell = toDisplayRate(item.standard_rate);
+        const cost = toDisplayRate(item.valuation_rate || 0);
+        const margin = round2(sell - cost);
+        const marginPct = sell > 0 ? round2((margin / sell) * 100) : 0;
+        const isOos = item.actual_qty <= 0;
+
+        bar.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="hidden sm:flex w-8 h-8 rounded bg-[#134E9B] text-[#FACC15] items-center justify-center shrink-0">
+              ${getCategoryIcon(item.item_group)}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#123359] text-[#FACC15] border border-[#234F82]">${item.item_code}</span>
+                <span class="font-bold text-xs text-white truncate max-w-[260px] xl:max-w-[340px]">${item.item_name}</span>
+                <span class="hidden md:inline text-[10.5px] text-[#94B3D6]">${item.brand} &middot; ${item.item_group}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-mono-num text-[#C7D9F1] mt-0.5">
+                <span>Bin: <strong class="text-white">${item.bin_location || 'Aisle A-01'}</strong></span>
+                <span>Stock: <strong class="${isOos ? 'text-[#FCA5A5]' : 'text-[#6EE7B7]'}">${item.actual_qty} ${item.stock_uom}</strong></span>
+                <span class="hidden xl:inline">Cost <strong class="text-white">${formatMoney(cost)}</strong> &rarr; Sell <strong class="text-[#FACC15]">${formatMoney(sell)}</strong> (${marginPct}% margin)</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="specFullBtn" class="tactile px-2.5 py-1.5 rounded border border-[#234F82] bg-[#123359] hover:border-[#FACC15] text-xs font-bold text-white flex items-center gap-1 cursor-pointer">
+              <kbd class="font-mono-num text-[10px] px-1 rounded bg-[#0A2540] text-[#FACC15]">F3</kbd>
+              <span>Full Specs</span>
+            </button>
+            <button type="button" id="specAdd1Btn" ${isOos ? 'disabled' : ''} class="tactile btn-yellow px-2.5 py-1.5 rounded font-mono-num text-xs font-bold cursor-pointer disabled:opacity-45">+1</button>
+            <button type="button" id="specAdd5Btn" ${isOos ? 'disabled' : ''} class="tactile btn-yellow px-2.5 py-1.5 rounded font-mono-num text-xs font-bold cursor-pointer disabled:opacity-45">+5</button>
+          </div>`;
+
+        document.getElementById('specFullBtn').addEventListener('click', () => openItemDetailModal(item.item_code));
+        document.getElementById('specAdd1Btn').addEventListener('click', () => addItemToCart(item.item_code, 1));
+        document.getElementById('specAdd5Btn').addEventListener('click', () => addItemToCart(item.item_code, 5));
+      }
+
+      function renderCustomers() {
+        const sel = document.getElementById('customerSelect');
+        sel.innerHTML = CUSTOMERS.map((c) => `<option value="${c.name}" ${c.name === state.selectedCustomer.name ? 'selected' : ''}>${c.name}</option>`).join('');
+        document.getElementById('customerPriceList').textContent = state.selectedCustomer.price_list;
+        document.getElementById('customerTerms').textContent = state.selectedCustomer.terms;
+      }
+
+      function renderCart() {
+        const list = document.getElementById('cartItemsList');
+        const units = round2(state.cart.reduce((s, l) => s + Number(l.qty), 0));
+        document.getElementById('cartUnitCount').textContent = units;
+
+        if (state.cart.length === 0) {
+          list.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center p-6 ink-muted">
+              <div class="w-10 h-10 rounded-full surface-2 flex items-center justify-center mb-2 text-[#134E9B]">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-bold ink-primary">Cart is Empty</div>
+              <p class="text-[11px] mt-0.5 max-w-[230px]">Press <span class="font-mono-num font-bold">F2</span> to search/scan, click <span class="font-mono-num font-bold">+ Add</span>, or press <span class="font-mono-num font-bold">Enter</span> on a highlighted item.</p>
+            </div>`;
+        } else {
+          list.innerHTML = state.cart
+            .map((line, idx) => {
+              const lineTotal = round2(line.qty * line.rate);
+              const step = ['Kg', 'Meter'].includes(line.uom) ? '0.5' : '1';
+              return `
+                <div class="px-3.5 py-2.5 flex flex-col gap-1.5 hover:bg-[var(--bg-hover)]">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-xs truncate ink-primary">${line.item_name}</span>
+                        <button type="button" data-eye-sku="${line.item_code}" title="View Full Item Details"
+                          class="p-0.5 rounded hover:bg-[#134E9B]/15 text-[#134E9B] dark:text-[#60A5FA] cursor-pointer shrink-0">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="font-mono-num text-[10px] ink-muted">${line.item_code} &middot; ${formatMoney(line.rate)} / ${line.uom}</div>
+                    </div>
+                    <span class="font-mono-num text-xs font-bold ink-primary shrink-0">${formatMoney(lineTotal)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1">
+                      <div class="flex items-center border border-crisp rounded surface-2">
+                        <button type="button" data-cdec="${idx}" class="px-2 py-0.5 text-xs font-bold ink-primary cursor-pointer">&minus;</button>
+                        <input type="number" min="0.1" step="${step}" value="${line.qty}" data-cqty="${idx}"
+                          class="w-12 bg-transparent text-center font-mono-num text-xs font-bold ink-primary py-0.5" />
+                        <button type="button" data-cinc="${idx}" class="px-2 py-0.5 text-xs font-bold ink-primary cursor-pointer">+</button>
+                      </div>
+                      <button type="button" data-cplus5="${idx}" class="tactile px-1.5 py-0.5 rounded border border-[#134E9B]/40 surface-2 font-mono-num text-[10px] font-bold text-[#134E9B] dark:text-[#60A5FA] cursor-pointer">+5</button>
+                    </div>
+                    <button type="button" data-crem="${idx}" title="Remove Item" class="px-1.5 text-sm font-bold ink-muted hover:text-[#DC2626] cursor-pointer">&times;</button>
+                  </div>
+                </div>`;
+            })
+            .join('');
+        }
+        renderTotals();
+        updateInspectorIfOpen();
+      }
+
+      function renderTotals() {
+        const t = calculateTotals();
+        document.getElementById('sumSubtotal').textContent = formatMoney(t.subtotal);
+        const discRow = document.getElementById('sumDiscountRow');
+        if (t.discountAmt > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('sumDiscountAmt').textContent = `-${formatMoney(t.discountAmt)}`;
+        } else {
+          discRow.classList.add('hidden');
+        }
+        document.getElementById('sumVatLabel').textContent = t.vatLabel;
+        document.getElementById('sumVatAmt').textContent = formatMoney(t.vatAmt);
+        document.getElementById('sumGrandTotal').textContent = formatMoney(t.grandTotal);
+        document.getElementById('checkoutPayBtn').disabled = state.cart.length === 0;
+        document.getElementById('holdCartBtn').disabled = state.cart.length === 0;
+
+        document.getElementById('discountTypeSelect').options[1].textContent = getSym();
+        document.querySelectorAll('.cur-sym').forEach((el) => (el.textContent = getSym()));
+      }
+
+      function renderHeaderStatus() {
+        const queued = state.syncLog.filter((s) => s.status === 'Queued (Offline)').length;
+        const led = document.getElementById('syncLed');
+        const txt = document.getElementById('syncStatusText');
+        const qBadge = document.getElementById('queuedCountBadge');
+
+        if (state.config.offlineMode) {
+          led.style.backgroundColor = '#FACC15';
+          txt.textContent = 'OFFLINE';
+        } else if (state.config.mode === 'live') {
+          led.style.backgroundColor = '#059669';
+          txt.textContent = 'LIVE API';
+        } else {
+          led.style.backgroundColor = '#059669';
+          txt.textContent = 'DEMO';
+        }
+
+        if (queued > 0) {
+          qBadge.textContent = queued;
+          qBadge.classList.remove('hidden');
+        } else {
+          qBadge.classList.add('hidden');
+        }
+        document.getElementById('inspQueueBadge').textContent = queued;
+
+        const hBadge = document.getElementById('heldBadge');
+        hBadge.textContent = state.heldOrders.length;
+        hBadge.style.backgroundColor = state.heldOrders.length > 0 ? '#FACC15' : '#0A2540';
+        hBadge.style.color = state.heldOrders.length > 0 ? '#0A2540' : '#94B3D6';
+
+        document.getElementById('posProfileSelect').value = state.config.posProfile;
+      }
+
+      /* ---------------------------------------------------------------------
+         7. CART & CATALOG ACTIONS
+         --------------------------------------------------------------------- */
+      function addItemToCart(sku, qty = 1) {
+        const item = state.catalog.find((i) => i.item_code === sku);
+        if (!item) return;
+        if (item.actual_qty <= 0) {
+          showToast(`${item.item_name} is Out of Stock.`, 'error');
+          return;
+        }
+        const addQ = Math.max(0.1, Number(qty) || 1);
+        const existing = state.cart.find((l) => l.item_code === sku);
+        if (existing) {
+          if (round2(existing.qty + addQ) > item.actual_qty) {
+            showToast(`Max available stock (${item.actual_qty} ${item.stock_uom}) reached.`, 'warning');
+            return;
+          }
+          existing.qty = round2(existing.qty + addQ);
+        } else {
+          if (addQ > item.actual_qty) {
+            showToast(`Only ${item.actual_qty} ${item.stock_uom} in stock.`, 'warning');
+            return;
+          }
+          state.cart.push({
+            item_code: item.item_code,
+            item_name: item.item_name,
+            uom: item.stock_uom,
+            qty: round2(addQ),
+            rate: toDisplayRate(item.standard_rate),
+          });
+        }
+
+        state.selectedItemCode = sku;
+        const card = document.querySelector(`[data-card-sku="${sku}"]`);
+        if (card) {
+          card.classList.add('flash-added');
+          setTimeout(() => card.classList.remove('flash-added'), 260);
+        }
+        renderCart();
+        renderSelectedSpecBar();
+        showToast(`Added ${addQ} ${item.stock_uom} · ${item.item_name}`, 'success');
+      }
+
+      function adjustCartQty(idx, delta) {
+        const line = state.cart[idx];
+        if (!line) return;
+        const cat = state.catalog.find((i) => i.item_code === line.item_code);
+        const next = round2(Number(line.qty) + delta);
+        if (next <= 0) state.cart.splice(idx, 1);
+        else if (cat && next > cat.actual_qty) {
+          showToast(`Only ${cat.actual_qty} ${cat.stock_uom} available.`, 'warning');
+          return;
+        } else {
+          line.qty = next;
+        }
+        renderCart();
+      }
+
+      /* ---------------------------------------------------------------------
+         8. FULL SELECTED ITEM DETAIL MODAL & INLINE PUT EDIT
+         --------------------------------------------------------------------- */
+      function openItemDetailModal(sku) {
+        const item = state.catalog.find((i) => i.item_code === sku);
+        if (!item) return;
+        state.selectedItemCode = sku;
+        state.detailItemCode = sku;
+        renderCatalog();
+
+        document.getElementById('dtEditForm').classList.add('hidden');
+        document.getElementById('dtJsonWrap').classList.add('hidden');
+        const qtyIn = document.getElementById('dtQtyInput');
+        qtyIn.value = 1;
+        qtyIn.step = ['Kg', 'Meter'].includes(item.stock_uom) ? '0.5' : '1';
+
+        renderItemDetailModal();
+        openModal('itemDetailModal');
+      }
+
+      function renderItemDetailModal() {
+        const item = state.catalog.find((i) => i.item_code === state.detailItemCode);
+        if (!item) return;
+
+        const sell = toDisplayRate(item.standard_rate);
+        const cost = toDisplayRate(item.valuation_rate || 0);
+        const profit = round2(sell - cost);
+        const pct = sell > 0 ? round2((profit / sell) * 100) : 0;
+        const vatNet = round2(sell / 1.12);
+        const vatAmt = round2(sell - vatNet);
+
+        document.getElementById('dtSkuBadge').textContent = item.item_code;
+        document.getElementById('dtBrandBadge').textContent = item.brand || 'Generic';
+        document.getElementById('dtCategoryBadge').textContent = item.item_group;
+        document.getElementById('dtItemName').textContent = item.item_name;
+
+        const statusBadge = document.getElementById('dtStockStatusBadge');
+        const bar = document.getElementById('dtStockProgress');
+        const reorder = item.reorder_level ?? 10;
+        const fillPct = Math.min(100, Math.max(0, Math.round((item.actual_qty / Math.max(reorder * 4, 40)) * 100)));
+
+        if (item.actual_qty <= 0) {
+          statusBadge.textContent = 'OUT OF STOCK';
+          statusBadge.style.backgroundColor = '#DC2626';
+          bar.style.width = '0%';
+          bar.style.backgroundColor = 'var(--crimson)';
+        } else if (item.actual_qty <= reorder) {
+          statusBadge.textContent = 'LOW STOCK';
+          statusBadge.style.backgroundColor = '#D97706';
+          bar.style.width = `${Math.max(14, fillPct)}%`;
+          bar.style.backgroundColor = 'var(--amber)';
+        } else {
+          statusBadge.textContent = 'IN STOCK';
+          statusBadge.style.backgroundColor = '#059669';
+          bar.style.width = `${Math.max(28, fillPct)}%`;
+          bar.style.backgroundColor = 'var(--emerald)';
+        }
+
+        document.getElementById('dtUomBadge').textContent = `Per ${item.stock_uom}`;
+        document.getElementById('dtSellingRate').textContent = formatMoney(sell);
+        document.getElementById('dtValuationCost').textContent = formatMoney(cost);
+        document.getElementById('dtGrossProfit').textContent = `${formatMoney(profit)} (${pct}%)`;
+        document.getElementById('dtVatNet').textContent = formatMoney(vatNet);
+        document.getElementById('dtVatAmount').textContent = formatMoney(vatAmt);
+
+        const bc = item.barcode || '4800000000000';
+        document.getElementById('dtBarcodeSvg').innerHTML = buildBarcodeSVG(bc);
+        document.getElementById('dtBarcodeNum').textContent = bc;
+        document.getElementById('dtSyncTag').textContent = item.sync_status || 'Synced';
+
+        document.getElementById('dtStockQty').textContent = item.actual_qty;
+        document.getElementById('dtStockUom').textContent = item.stock_uom;
+        document.getElementById('dtReorderLevel').textContent = `${reorder} ${item.stock_uom}`;
+        document.getElementById('dtWarehouseBin').textContent = `${state.config.warehouse} / ${item.bin_location || 'Aisle A-01'}`;
+        document.getElementById('dtDescription').textContent = item.description || 'Standard hardware specification.';
+
+        // Populate Edit Form
+        document.getElementById('edRate').value = sell;
+        document.getElementById('edCost').value = cost;
+        document.getElementById('edStock').value = item.actual_qty;
+        document.getElementById('edBin').value = item.bin_location || '';
+        document.getElementById('edDesc').value = item.description || '';
+
+        // Populate JSON
+        const payload = buildItemDocPayload(item);
+        const pre = document.getElementById('dtJsonPre');
+        pre.innerHTML = syntaxHighlightJSON(payload);
+        pre.dataset.raw = JSON.stringify(payload, null, 2);
+
+        document.getElementById('dtAddToCartBtn').disabled = item.actual_qty <= 0;
+      }
+
+      async function handleEditItemSubmit(e) {
+        e.preventDefault();
+        const item = state.catalog.find((i) => i.item_code === state.detailItemCode);
+        if (!item) return;
+
+        item.standard_rate = fromDisplayRate(document.getElementById('edRate').value);
+        item.valuation_rate = fromDisplayRate(document.getElementById('edCost').value);
+        item.actual_qty = Number(document.getElementById('edStock').value) || 0;
+        item.bin_location = document.getElementById('edBin').value.trim() || 'Aisle A-01';
+        item.description = document.getElementById('edDesc').value.trim();
+
+        const payload = buildItemDocPayload(item);
+        let status = 'Synced (Demo)';
+
+        if (state.config.offlineMode) {
+          status = 'Queued (Offline)';
+        } else if (state.config.mode === 'live') {
+          try {
+            const url = `${state.config.siteUrl.replace(/\/$/, '')}/api/resource/Item/${encodeURIComponent(item.item_code)}`;
+            const res = await fetch(url, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `token ${state.config.apiKey}:${state.config.apiSecret}`,
+              },
+              body: JSON.stringify(payload),
+            });
+            status = res.ok ? 'Synced (Live ERPNext)' : 'Queued (Offline)';
+          } catch {
+            status = 'Queued (Offline)';
+          }
+        }
+
+        item.sync_status = status.includes('Offline') ? 'Queued' : 'Synced';
+        state.lastItemPayload = payload;
+        state.syncLog.unshift({
+          id: item.item_code,
+          type: 'Item PUT',
+          endpoint: `PUT /api/resource/Item/${item.item_code}`,
+          label: `Updated ${item.item_name}`,
+          status,
+          timestamp: new Date().toLocaleTimeString(),
+          payload,
+        });
+
+        const cartLine = state.cart.find((c) => c.item_code === item.item_code);
+        if (cartLine) cartLine.rate = toDisplayRate(item.standard_rate);
+
+        persistState();
+        document.getElementById('dtEditForm').classList.add('hidden');
+        renderCatalog();
+        renderCart();
+        renderHeaderStatus();
+        renderItemDetailModal();
+        showToast(status.includes('Offline') ? `Saved ${item.item_code} & queued PUT offline.` : `Updated ${item.item_code} in ERPNext!`, status.includes('Offline') ? 'warning' : 'success');
+      }
+
+      /* ---------------------------------------------------------------------
+         9. ADD NEW ITEM TO ERPNEXT (POST /api/resource/Item)
+         --------------------------------------------------------------------- */
+      function generateAutoSku() {
+        const map = {
+          'Power Tools': 'PT',
+          Electrical: 'EL',
+          Plumbing: 'PL',
+          Paints: 'PN',
+          'Lumber & Cement': 'LC',
+          'Fasteners & Hand Tools': 'FH',
+        };
+        const pfx = map[document.getElementById('niGroup').value] || 'HW';
+        return `HW-${pfx}-${String(state.catalog.length + 1).padStart(3, '0')}`;
+      }
+
+      function generateEAN13() {
+        let base = '480';
+        for (let i = 0; i < 9; i++) base += Math.floor(Math.random() * 10);
+        let sum = 0;
+        for (let i = 0; i < 12; i++) sum += Number(base[i]) * (i % 2 === 0 ? 1 : 3);
+        return base + ((10 - (sum % 10)) % 10);
+      }
+
+      function buildNewItemPayload() {
+        const isStock = document.getElementById('niIsStock').checked ? 1 : 0;
+        const bc = document.getElementById('niBarcode').value.trim();
+        return {
+          doctype: 'Item',
+          item_code: (document.getElementById('niCode').value || 'HW-NEW-001').trim().toUpperCase(),
+          item_name: (document.getElementById('niName').value || 'New Hardware Item').trim(),
+          item_group: document.getElementById('niGroup').value,
+          brand: (document.getElementById('niBrand').value || 'Generic').trim(),
+          stock_uom: document.getElementById('niUom').value,
+          is_stock_item: isStock,
+          standard_rate: round2(document.getElementById('niRate').value),
+          valuation_rate: round2(document.getElementById('niCost').value),
+          ...(isStock ? { opening_stock: Number(document.getElementById('niStock').value) || 0 } : {}),
+          custom_bin_location: (document.getElementById('niBin').value || 'Aisle A-05').trim(),
+          description: document.getElementById('niDesc').value.trim(),
+          ...(bc ? { barcodes: [{ barcode: bc, barcode_type: 'EAN' }] } : {}),
+          item_defaults: [{ company: state.config.company, default_warehouse: state.config.warehouse }],
+        };
+      }
+
+      function updateNewItemPreview() {
+        const payload = buildNewItemPayload();
+        const pre = document.getElementById('niJsonPre');
+        pre.innerHTML = syntaxHighlightJSON(payload);
+        pre.dataset.raw = JSON.stringify(payload, null, 2);
+      }
+
+      function openAddItemModal() {
+        document.getElementById('addItemForm').reset();
+        document.getElementById('niCode').value = generateAutoSku();
+        document.getElementById('niStock').value = 25;
+        document.getElementById('niBin').value = 'Aisle A-05';
+        document.getElementById('niIsStock').checked = true;
+        document.getElementById('niWhLabel').textContent = state.config.warehouse;
+        document.getElementById('niErrorBox').classList.add('hidden');
+        document.getElementById('niModeTag').textContent = state.config.offlineMode
+          ? 'OFFLINE QUEUE'
+          : state.config.mode === 'live'
+          ? `LIVE: ${state.config.siteUrl}`
+          : 'DEMO MODE';
+        updateNewItemPreview();
+        openModal('addItemModal');
+        setTimeout(() => document.getElementById('niName').focus(), 60);
+      }
+
+      async function handleAddItemSubmit(e) {
+        e.preventDefault();
+        const payload = buildNewItemPayload();
+        const errBox = document.getElementById('niErrorBox');
+        errBox.classList.add('hidden');
+
+        if (state.catalog.some((i) => i.item_code.toLowerCase() === payload.item_code.toLowerCase())) {
+          errBox.textContent = `Duplicate item_code "${payload.item_code}". Click Auto-SKU to generate a unique code.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const btn = document.getElementById('niSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Pushing to ERPNext...';
+
+        let syncStatus = 'Synced (Demo)';
+        try {
+          if (state.config.offlineMode) {
+            syncStatus = 'Queued (Offline)';
+          } else if (state.config.mode === 'live') {
+            const url = `${state.config.siteUrl.replace(/\/$/, '')}/api/resource/Item`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `token ${state.config.apiKey}:${state.config.apiSecret}`,
+              },
+              body: JSON.stringify(payload),
+            });
+            syncStatus = res.ok ? 'Synced (Live ERPNext)' : 'Queued (Offline)';
+          }
+        } catch {
+          syncStatus = 'Queued (Offline)';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create & Push to ERPNext';
+        }
+
+        const newItem = {
+          item_code: payload.item_code,
+          barcode: payload.barcodes?.[0]?.barcode || generateEAN13(),
+          item_name: payload.item_name,
+          item_group: payload.item_group,
+          brand: payload.brand,
+          stock_uom: payload.stock_uom,
+          standard_rate: fromDisplayRate(payload.standard_rate),
+          valuation_rate: fromDisplayRate(payload.valuation_rate || 0),
+          actual_qty: payload.is_stock_item ? Number(payload.opening_stock || 0) : 999,
+          reorder_level: 10,
+          bin_location: payload.custom_bin_location,
+          is_stock_item: payload.is_stock_item,
+          sync_status: syncStatus.includes('Offline') ? 'Queued' : 'Synced',
+          description: payload.description,
+          isNew: true,
+        };
+
+        state.catalog.unshift(newItem);
+        state.selectedItemCode = newItem.item_code;
+        state.lastItemPayload = payload;
+        state.syncLog.unshift({
+          id: newItem.item_code,
+          type: 'Item POST',
+          endpoint: 'POST /api/resource/Item',
+          label: `${newItem.item_name} (${newItem.item_code})`,
+          status: syncStatus,
+          timestamp: new Date().toLocaleTimeString(),
+          payload,
+        });
+
+        state.activeCategory = 'All';
+        persistState();
+        renderCategories();
+        renderCatalog();
+        renderHeaderStatus();
+        closeModal('addItemModal');
+        showToast(
+          syncStatus.includes('Offline')
+            ? `Added ${newItem.item_code} locally & queued for ERPNext sync.`
+            : `Pushed ${newItem.item_code} to ERPNext & added to catalog!`,
+          syncStatus.includes('Offline') ? 'warning' : 'success'
+        );
+      }
+
+      /* ---------------------------------------------------------------------
+         10. CHECKOUT, 80MM RECEIPT, HELD ORDERS & PAYLOAD INSPECTOR
+         --------------------------------------------------------------------- */
+      function openPaymentModal() {
+        if (state.cart.length === 0) return;
+        const t = calculateTotals();
+        state.paymentRows = [{ mode: 'Cash', amount: t.grandTotal, reference: '' }];
+        document.getElementById('payCustLabel').textContent = `${state.selectedCustomer.name} · ${state.selectedCustomer.terms}`;
+        document.getElementById('payTotalDue').textContent = formatMoney(t.grandTotal);
+
+        const c = CURRENCY[state.config.currency];
+        document.getElementById('quickDenoms').innerHTML = `
+          <button type="button" data-qcash="exact" class="tactile py-1.5 rounded border border-strong surface-2 hover:border-[#134E9B] font-mono-num text-xs font-bold ink-primary cursor-pointer">Exact</button>
+          ${c.denoms.map((d) => `<button type="button" data-qcash="${d}" class="tactile py-1.5 rounded border border-crisp surface-2 hover:border-[#134E9B] font-mono-num text-xs font-bold ink-primary cursor-pointer">${c.sym}${d.toLocaleString()}</button>`).join('')}`;
+
+        renderPaymentRows();
+        openModal('paymentModal');
+      }
+
+      function renderPaymentRows() {
+        const modes = ['Cash', 'GCash', 'Card', 'Bank Transfer', 'Contractor Credit (30 Days)'];
+        document.getElementById('payRowsList').innerHTML = state.paymentRows
+          .map((row, idx) => `
+            <div class="p-2.5 rounded border border-crisp surface-2 space-y-2">
+              <div class="flex items-center gap-2">
+                <select data-pmode="${idx}" class="flex-1 surface border border-crisp rounded px-2 py-1.5 text-xs font-bold ink-primary cursor-pointer">
+                  ${modes.map((m) => `<option value="${m}" ${m === row.mode ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+                <input type="number" step="0.01" min="0" value="${row.amount}" data-pamt="${idx}"
+                  class="w-32 surface border border-crisp rounded px-2.5 py-1.5 font-mono-num text-xs font-bold text-right ink-primary" />
+                ${state.paymentRows.length > 1 ? `<button type="button" data-prem="${idx}" class="px-1.5 font-bold ink-muted hover:text-[#DC2626] cursor-pointer">&times;</button>` : ''}
+              </div>
+              ${row.mode !== 'Cash' ? `<input type="text" placeholder="Reference / Approval / PO #" value="${row.reference || ''}" data-pref="${idx}" class="w-full surface border border-crisp rounded px-2.5 py-1 font-mono-num text-[11px] ink-primary" />` : ''}
+            </div>`)
+          .join('');
+        updatePayDiff();
+      }
+
+      function updatePayDiff() {
+        const t = calculateTotals();
+        const tendered = round2(state.paymentRows.reduce((s, r) => s + (Number(r.amount) || 0), 0));
+        const diff = round2(tendered - t.grandTotal);
+        document.getElementById('payTendered').textContent = formatMoney(tendered);
+        const lbl = document.getElementById('payDiffLabel');
+        const amt = document.getElementById('payDiffAmt');
+        const btn = document.getElementById('confirmPayBtn');
+        if (diff >= 0) {
+          lbl.textContent = 'Change Due';
+          amt.textContent = formatMoney(diff);
+          amt.style.color = 'var(--emerald)';
+          btn.disabled = false;
+        } else {
+          lbl.textContent = 'Remaining Balance';
+          amt.textContent = formatMoney(Math.abs(diff));
+          amt.style.color = 'var(--crimson)';
+          btn.disabled = true;
+        }
+      }
+
+      async function submitPosInvoice() {
+        const totals = calculateTotals();
+        const tendered = round2(state.paymentRows.reduce((s, r) => s + (Number(r.amount) || 0), 0));
+        const changeDue = round2(Math.max(0, tendered - totals.grandTotal));
+        const invId = `ACC-PSINV-2026-${String(state.invoiceSeq).padStart(4, '0')}`;
+        state.invoiceSeq += 1;
+
+        const payload = buildPosInvoicePayload(state.paymentRows);
+        let syncStatus = 'Synced (Demo)';
+
+        if (state.config.offlineMode) {
+          syncStatus = 'Queued (Offline)';
+        } else if (state.config.mode === 'live') {
+          try {
+            const url = `${state.config.siteUrl.replace(/\/$/, '')}/api/resource/POS Invoice`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `token ${state.config.apiKey}:${state.config.apiSecret}`,
+              },
+              body: JSON.stringify({ ...payload, docstatus: 1 }),
+            });
+            syncStatus = res.ok ? 'Synced (Live ERPNext)' : 'Queued (Offline)';
+          } catch {
+            syncStatus = 'Queued (Offline)';
+          }
+        }
+
+        // Deduct stock
+        state.cart.forEach((l) => {
+          const item = state.catalog.find((i) => i.item_code === l.item_code);
+          if (item) item.actual_qty = round2(Math.max(0, item.actual_qty - Number(l.qty)));
+        });
+
+        const tx = {
+          id: invId,
+          dateISO: new Date().toISOString().split('T')[0],
+          timestamp: new Date().toLocaleString(),
+          customer: state.selectedCustomer.name,
+          refNote: state.orderRefNote,
+          items: JSON.parse(JSON.stringify(state.cart)),
+          payments: JSON.parse(JSON.stringify(state.paymentRows.filter((p) => Number(p.amount) > 0))),
+          totals,
+          tendered,
+          changeDue,
+          status: syncStatus,
+          payload,
+        };
+
+        state.transactions.unshift(tx);
+        state.syncLog.unshift({
+          id: invId,
+          type: 'POS Invoice',
+          endpoint: 'POST /api/resource/POS Invoice',
+          label: `${invId} · ${tx.customer} (${formatMoney(totals.grandTotal)})`,
+          status: syncStatus,
+          timestamp: new Date().toLocaleTimeString(),
+          payload,
+        });
+
+        state.cart = [];
+        state.discountVal = 0;
+        state.orderRefNote = '';
+        document.getElementById('discountValInput').value = 0;
+        document.getElementById('orderRefNote').value = '';
+
+        persistState();
+        closeModal('paymentModal');
+        renderCatalog();
+        renderCart();
+        renderHeaderStatus();
+        openReceiptModal(tx);
+      }
+
+      function openReceiptModal(tx) {
+        document.getElementById('receiptSub').textContent = `${tx.id} · ${tx.status}`;
+        document.getElementById('receiptPrintArea').innerHTML = `
+          <div style="text-align:center;margin-bottom:8px;">
+            <div style="font-weight:700;font-size:13px;">${state.config.company}</div>
+            <div style="font-size:10px;color:#334E6F;">${state.config.posProfile} &middot; ${state.config.warehouse}</div>
+            <div style="font-size:10px;color:#334E6F;">VAT REG TIN: 009-714-882-00000</div>
+          </div>
+          <div style="border-top:1px dashed #94A8C4;border-bottom:1px dashed #94A8C4;padding:5px 0;margin-bottom:8px;font-size:10px;">
+            <div style="display:flex;justify-content:space-between;"><span>Invoice:</span><strong>${tx.id}</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Date:</span><span>${tx.timestamp}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Customer:</span><span>${tx.customer}</span></div>
+            ${tx.refNote ? `<div style="display:flex;justify-content:space-between;"><span>PO / Ref:</span><span>${tx.refNote}</span></div>` : ''}
+          </div>
+          <div style="margin-bottom:8px;">
+            ${tx.items.map((l) => `
+              <div style="margin-bottom:4px;">
+                <div style="font-weight:700;">${l.item_name}</div>
+                <div style="display:flex;justify-content:space-between;color:#334E6F;">
+                  <span>${l.qty} ${l.uom} x ${formatMoney(l.rate)}</span>
+                  <strong style="color:#0A2540;">${formatMoney(round2(l.qty * l.rate))}</strong>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div style="border-top:1px dashed #94A8C4;padding-top:6px;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;"><span>Net of VAT:</span><span>${formatMoney(tx.totals.subtotal)}</span></div>
+            ${tx.totals.discountAmt > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Discount:</span><span>-${formatMoney(tx.totals.discountAmt)}</span></div>` : ''}
+            <div style="display:flex;justify-content:space-between;"><span>${tx.totals.vatLabel}:</span><span>${formatMoney(tx.totals.vatAmt)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:4px;padding-top:4px;border-top:1px solid #0A2540;">
+              <span>GRAND TOTAL</span><span>${formatMoney(tx.totals.grandTotal)}</span>
+            </div>
+          </div>
+          <div style="border-top:1px dashed #94A8C4;padding-top:6px;margin-bottom:8px;font-size:10.5px;">
+            ${tx.payments.map((p) => `<div style="display:flex;justify-content:space-between;"><span>${p.mode}</span><span>${formatMoney(p.amount)}</span></div>`).join('')}
+            <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:3px;"><span>CHANGE DUE</span><span>${formatMoney(tx.changeDue)}</span></div>
+          </div>
+          <div style="text-align:center;font-size:9.5px;color:#334E6F;">IRONGRID // HARDWARE POS &middot; ERPNext</div>`;
+        openModal('receiptModal');
+      }
+
+      function holdCurrentCart() {
+        if (state.cart.length === 0) {
+          showToast('Cart is empty.', 'warning');
+          return;
+        }
+        const t = calculateTotals();
+        state.heldOrders.unshift({
+          id: `HOLD-${String(Date.now()).slice(-4)}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          customer: state.selectedCustomer.name,
+          refNote: state.orderRefNote || 'Counter Hold',
+          vatMode: state.vatMode,
+          discountVal: state.discountVal,
+          discountType: state.discountType,
+          cart: JSON.parse(JSON.stringify(state.cart)),
+          grandTotal: t.grandTotal,
+        });
+        state.cart = [];
+        state.discountVal = 0;
+        state.orderRefNote = '';
+        document.getElementById('discountValInput').value = 0;
+        document.getElementById('orderRefNote').value = '';
+        persistState();
+        renderCart();
+        renderHeaderStatus();
+        showToast('Order parked in Held Orders.', 'warning');
+      }
+
+      function renderHeldDrawer() {
+        const el = document.getElementById('heldList');
+        if (state.heldOrders.length === 0) {
+          el.innerHTML = `<div class="text-center py-12 text-xs ink-muted">No held orders. Press F6 to park an active cart.</div>`;
+          return;
+        }
+        el.innerHTML = state.heldOrders
+          .map((h, i) => `
+            <div class="surface border border-crisp rounded-md p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-num text-xs font-bold ink-primary">${h.id}</span>
+                  <span class="text-[10px] ink-muted">${h.timestamp}</span>
+                </div>
+                <div class="text-xs font-semibold ink-secondary truncate">${h.customer}</div>
+                <div class="text-[10px] ink-muted truncate">${h.refNote} &middot; ${h.cart.length} line(s)</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-mono-num text-xs font-bold ink-primary mr-1">${formatMoney(h.grandTotal)}</span>
+                <button type="button" data-hrestore="${i}" class="tactile btn-yellow px-2.5 py-1.5 rounded text-xs font-bold cursor-pointer">Restore</button>
+                <button type="button" data-hdel="${i}" class="tactile px-2 py-1.5 rounded border border-crisp text-xs ink-muted hover:text-[#DC2626] cursor-pointer">&times;</button>
+              </div>
+            </div>`)
+          .join('');
+      }
+
+      function renderInspector() {
+        const pre = document.getElementById('inspCodePre');
+        const qPanel = document.getElementById('inspQueuePanel');
+        const copyBtn = document.getElementById('copyInspBtn');
+
+        document.querySelectorAll('.insp-tab').forEach((btn) => {
+          const active = btn.dataset.inspTab === state.activeInspTab;
+          btn.classList.toggle('border-[#134E9B]', active);
+          btn.classList.toggle('border-transparent', !active);
+          btn.classList.toggle('ink-primary', active);
+          btn.classList.toggle('ink-muted', !active);
+          btn.classList.toggle('font-bold', active);
+        });
+
+        if (state.activeInspTab === 'queue') {
+          pre.classList.add('hidden');
+          copyBtn.classList.add('hidden');
+          qPanel.classList.remove('hidden');
+          renderSyncQueueList();
+          return;
+        }
+
+        pre.classList.remove('hidden');
+        copyBtn.classList.remove('hidden');
+        qPanel.classList.add('hidden');
+
+        let doc;
+        if (state.activeInspTab === 'invoice') doc = buildPosInvoicePayload();
+        else if (state.activeInspTab === 'closing') doc = buildPosClosingPayload();
+        else doc = state.lastItemPayload || buildItemDocPayload(state.catalog[0]);
+
+        pre.innerHTML = syntaxHighlightJSON(doc);
+        pre.dataset.raw = JSON.stringify(doc, null, 2);
+      }
+
+      function renderSyncQueueList() {
+        const list = document.getElementById('inspSyncList');
+        const queued = state.syncLog.filter((s) => s.status === 'Queued (Offline)').length;
+        document.getElementById('batchSyncBtn').disabled = queued === 0;
+
+        if (state.syncLog.length === 0) {
+          list.innerHTML = `<div class="p-6 text-center text-xs ink-muted surface rounded border border-crisp">No ERPNext Item or POS Invoice activity logged yet.</div>`;
+          return;
+        }
+
+        list.innerHTML = state.syncLog
+          .map((e) => {
+            const isQ = e.status === 'Queued (Offline)';
+            return `
+              <div class="p-3 rounded border border-crisp surface flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded ${e.type.includes('Item') ? 'bg-[#FACC15] text-[#0A2540]' : 'bg-[#134E9B] text-white'}">${e.type}</span>
+                    <span class="font-bold truncate ink-primary">${e.label}</span>
+                  </div>
+                  <div class="font-mono-num text-[10px] ink-muted mt-0.5">${e.endpoint} &middot; ${e.timestamp}</div>
+                </div>
+                <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded shrink-0"
+                  style="${isQ ? 'background:var(--amber-soft);color:var(--amber);' : 'background:var(--emerald-soft);color:var(--emerald);'}">${e.status}</span>
+              </div>`;
+          })
+          .join('');
+      }
+
+      function batchSyncAll() {
+        let count = 0;
+        state.syncLog.forEach((e) => {
+          if (e.status === 'Queued (Offline)') {
+            e.status = state.config.mode === 'live' ? 'Synced (Live Batch)' : 'Synced (Batch)';
+            count++;
+          }
+        });
+        state.transactions.forEach((tx) => {
+          if (tx.status === 'Queued (Offline)') tx.status = 'Synced (Batch)';
+        });
+        state.catalog.forEach((it) => {
+          if (it.sync_status === 'Queued') it.sync_status = 'Synced';
+        });
+        persistState();
+        renderHeaderStatus();
+        renderCatalog();
+        renderSyncQueueList();
+        renderShiftModal();
+        showToast(count > 0 ? `Batch synced ${count} queued record(s) to ERPNext!` : 'All records are already synced.', count > 0 ? 'success' : 'info');
+      }
+
+      function renderShiftModal() {
+        const gross = round2(state.transactions.reduce((s, t) => s + t.totals.grandTotal, 0));
+        const vat = round2(state.transactions.reduce((s, t) => s + t.totals.vatAmt, 0));
+        const queued = state.syncLog.filter((s) => s.status === 'Queued (Offline)').length;
+
+        document.getElementById('shGross').textContent = formatMoney(gross);
+        document.getElementById('shVat').textContent = formatMoney(vat);
+        document.getElementById('shCount').textContent = state.transactions.length;
+        document.getElementById('shQueued').textContent = queued;
+
+        const modes = ['Cash', 'GCash', 'Card', 'Bank Transfer', 'Contractor Credit (30 Days)'];
+        const totals = {};
+        modes.forEach((m) => (totals[m] = 0));
+        state.transactions.forEach((tx) => tx.payments.forEach((p) => (totals[p.mode] = round2((totals[p.mode] || 0) + Number(p.amount)))));
+
+        document.getElementById('shPayModes').innerHTML = modes
+          .map((m) => `<div class="p-2.5 rounded border border-crisp surface-2"><div class="text-[10px] ink-muted truncate">${m}</div><div class="font-mono-num text-xs font-bold ink-primary mt-0.5">${formatMoney(totals[m])}</div></div>`)
+          .join('');
+
+        const txEl = document.getElementById('shTxList');
+        txEl.innerHTML =
+          state.transactions.length === 0
+            ? `<div class="p-4 text-center ink-muted">No POS Invoices submitted in this shift.</div>`
+            : state.transactions
+                .map((tx, i) => `
+                  <div class="px-3 py-2 flex items-center justify-between gap-2">
+                    <div><div class="font-mono-num font-bold ink-primary">${tx.id}</div><div class="text-[10px] ink-muted">${tx.customer} &middot; ${tx.timestamp}</div></div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono-num font-bold ink-primary">${formatMoney(tx.totals.grandTotal)}</span>
+                      <button type="button" data-reprint="${i}" class="text-[11px] font-bold text-[#134E9B] dark:text-[#60A5FA] underline cursor-pointer">Receipt</button>
+                    </div>
+                  </div>`)
+                .join('');
+      }
+
+      function updateInspectorIfOpen() {
+        if (!document.getElementById('inspectorDrawer').classList.contains('hidden')) renderInspector();
+      }
+
+      /* ---------------------------------------------------------------------
+         11. MODAL & NAVIGATION HELPERS
+         --------------------------------------------------------------------- */
+      const ALL_MODALS = ['itemDetailModal', 'addItemModal', 'paymentModal', 'receiptModal', 'heldDrawer', 'inspectorDrawer', 'configModal', 'shiftModal', 'shortcutsModal'];
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function closeAllModals() {
+        ALL_MODALS.forEach(closeModal);
+      }
+
+      function isAnyModalOpen() {
+        return ALL_MODALS.some((id) => !document.getElementById(id).classList.contains('hidden'));
+      }
+
+      function focusSearch() {
+        closeAllModals();
+        const input = document.getElementById('barcodeSearchInput');
+        input.focus();
+        input.select();
+        input.classList.remove('search-pulse');
+        void input.offsetWidth;
+        input.classList.add('search-pulse');
+      }
+
+      function navigateGrid(direction) {
+        const items = getFilteredCatalog();
+        if (items.length === 0) return;
+        const cols = getGridColumnCount();
+        let idx = items.findIndex((i) => i.item_code === state.selectedItemCode);
+        if (idx === -1) idx = 0;
+
+        if (direction === 'right') idx = (idx + 1) % items.length;
+        else if (direction === 'left') idx = (idx - 1 + items.length) % items.length;
+        else if (direction === 'down') idx = idx + cols < items.length ? idx + cols : idx % cols;
+        else if (direction === 'up') idx = idx - cols >= 0 ? idx - cols : Math.min(items.length - 1, items.length - 1 - ((items.length - 1 - idx) % cols));
+
+        state.selectedItemCode = items[idx].item_code;
+        renderCatalog();
+        const card = document.querySelector(`[data-card-sku="${state.selectedItemCode}"]`);
+        if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('iconSun').classList.toggle('hidden', state.theme === 'light');
+        document.getElementById('iconMoon').classList.toggle('hidden', state.theme === 'dark');
+      }
+
+      /* ---------------------------------------------------------------------
+         12. EVENT LISTENERS & GLOBAL KEYBOARD SHORTCUTS
+         --------------------------------------------------------------------- */
+      function bindEvents() {
+        // Theme & POS Profile
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          applyTheme();
+          persistState();
+        });
+
+        document.getElementById('posProfileSelect').addEventListener('change', (e) => {
+          state.config.posProfile = e.target.value;
+          state.config.warehouse = PROFILE_WH[e.target.value] || state.config.warehouse;
+          persistState();
+          renderCatalog();
+          renderHeaderStatus();
+          showToast(`Switched to ${state.config.posProfile}`, 'info');
+        });
+
+        // Search Input
+        const searchIn = document.getElementById('barcodeSearchInput');
+        searchIn.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderCatalog();
+        });
+        searchIn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); navigateGrid('right'); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); navigateGrid('left'); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); navigateGrid('down'); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); navigateGrid('up'); }
+          else if (e.key === 'Enter' && e.shiftKey) {
+            e.preventDefault();
+            if (state.selectedItemCode) openItemDetailModal(state.selectedItemCode);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const q = searchIn.value.trim().toLowerCase();
+            if (q) {
+              const exact = state.catalog.find((i) => (i.barcode || '').toLowerCase() === q || i.item_code.toLowerCase() === q);
+              if (exact) {
+                addItemToCart(exact.item_code, 1);
+                searchIn.value = '';
+                state.searchQuery = '';
+                renderCatalog();
+                return;
+              }
+            }
+            if (state.selectedItemCode) {
+              addItemToCart(state.selectedItemCode, 1);
+            }
+          }
+        });
+
+        // Category Pills, Sort & In-Stock Filter
+        document.getElementById('categoryTabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderCatalog();
+        });
+        document.getElementById('inStockOnlyCheckbox').addEventListener('change', (e) => {
+          state.inStockOnly = e.target.checked;
+          renderCatalog();
+        });
+        document.getElementById('catalogSortSelect').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderCatalog();
+        });
+
+        // Catalog Card Clicks (Select Body | Eye Icon | + Add Button)
+        document.getElementById('catalogGrid').addEventListener('click', (e) => {
+          const eye = e.target.closest('[data-eye-sku]');
+          if (eye) { e.stopPropagation(); openItemDetailModal(eye.dataset.eyeSku); return; }
+          const addBtn = e.target.closest('[data-add-sku]');
+          if (addBtn) { e.stopPropagation(); addItemToCart(addBtn.dataset.addSku, 1); return; }
+          const card = e.target.closest('[data-card-sku]');
+          if (card) {
+            state.selectedItemCode = card.dataset.cardSku;
+            renderCatalog();
+          }
+        });
+
+        // Cart Interactions
+        const cartEl = document.getElementById('cartItemsList');
+        cartEl.addEventListener('click', (e) => {
+          const eye = e.target.closest('[data-eye-sku]');
+          if (eye) { openItemDetailModal(eye.dataset.eyeSku); return; }
+          const dec = e.target.closest('[data-cdec]');
+          if (dec) { adjustCartQty(Number(dec.dataset.cdec), -1); return; }
+          const inc = e.target.closest('[data-cinc]');
+          if (inc) { adjustCartQty(Number(inc.dataset.cinc), 1); return; }
+          const p5 = e.target.closest('[data-cplus5]');
+          if (p5) { adjustCartQty(Number(p5.dataset.cplus5), 5); return; }
+          const rem = e.target.closest('[data-crem]');
+          if (rem) { state.cart.splice(Number(rem.dataset.crem), 1); renderCart(); }
+        });
+        cartEl.addEventListener('input', (e) => {
+          const qIn = e.target.closest('[data-cqty]');
+          if (!qIn) return;
+          const idx = Number(qIn.dataset.cqty);
+          const val = Number(qIn.value);
+          if (!isNaN(val) && val > 0 && state.cart[idx]) {
+            const cat = state.catalog.find((i) => i.item_code === state.cart[idx].item_code);
+            state.cart[idx].qty = cat ? Math.min(cat.actual_qty, val) : val;
+            renderTotals();
+            updateInspectorIfOpen();
+          }
+        });
+
+        // Customer, VAT & Discount
+        document.getElementById('customerSelect').addEventListener('change', (e) => {
+          const c = CUSTOMERS.find((x) => x.name === e.target.value);
+          if (c) { state.selectedCustomer = c; renderCustomers(); updateInspectorIfOpen(); }
+        });
+        document.getElementById('orderRefNote').addEventListener('input', (e) => { state.orderRefNote = e.target.value.trim(); });
+        document.getElementById('vatModeSelect').addEventListener('change', (e) => { state.vatMode = e.target.value; renderTotals(); updateInspectorIfOpen(); });
+        document.getElementById('discountValInput').addEventListener('input', (e) => { state.discountVal = Math.max(0, Number(e.target.value) || 0); renderTotals(); updateInspectorIfOpen(); });
+        document.getElementById('discountTypeSelect').addEventListener('change', (e) => { state.discountType = e.target.value; renderTotals(); updateInspectorIfOpen(); });
+
+        // Bottom Cart Actions
+        document.getElementById('holdCartBtn').addEventListener('click', holdCurrentCart);
+        document.getElementById('clearCartBtn').addEventListener('click', () => {
+          if (state.cart.length === 0) return;
+          state.cart = [];
+          state.discountVal = 0;
+          document.getElementById('discountValInput').value = 0;
+          renderCart();
+          showToast('Cart cleared.', 'info');
+        });
+        document.getElementById('checkoutPayBtn').addEventListener('click', openPaymentModal);
+
+        // Header & Toolbar Triggers
+        document.getElementById('openAddItemHeaderBtn').addEventListener('click', openAddItemModal);
+        document.getElementById('openAddItemBarBtn').addEventListener('click', openAddItemModal);
+        document.getElementById('openHeldBtn').addEventListener('click', () => { renderHeldDrawer(); openModal('heldDrawer'); });
+        document.getElementById('openInspectorBtn').addEventListener('click', () => { renderInspector(); openModal('inspectorDrawer'); });
+        document.getElementById('syncStatusPill').addEventListener('click', () => { state.activeInspTab = 'queue'; renderInspector(); openModal('inspectorDrawer'); });
+        document.getElementById('openConfigBtn').addEventListener('click', openConfigModal);
+        document.getElementById('openShiftBtn').addEventListener('click', () => { renderShiftModal(); openModal('shiftModal'); });
+        document.getElementById('openShortcutsBtn').addEventListener('click', () => openModal('shortcutsModal'));
+        document.getElementById('footerShortcutsBtn').addEventListener('click', () => openModal('shortcutsModal'));
+
+        // Item Detail Modal Controls
+        document.getElementById('dtToggleEditBtn').addEventListener('click', () => document.getElementById('dtEditForm').classList.toggle('hidden'));
+        document.getElementById('dtCancelEditBtn').addEventListener('click', () => document.getElementById('dtEditForm').classList.add('hidden'));
+        document.getElementById('dtEditForm').addEventListener('submit', handleEditItemSubmit);
+        document.getElementById('dtToggleJsonBtn').addEventListener('click', () => document.getElementById('dtJsonWrap').classList.toggle('hidden'));
+        document.getElementById('dtCopySkuBtn').addEventListener('click', () => copyToClipboard(document.getElementById('dtSkuBadge').textContent));
+        document.getElementById('dtCopyBarcodeBtn').addEventListener('click', () => copyToClipboard(document.getElementById('dtBarcodeNum').textContent));
+        document.getElementById('dtCopyJsonBtn').addEventListener('click', () => copyToClipboard(document.getElementById('dtJsonPre').dataset.raw || ''));
+        document.getElementById('dtQtyDec').addEventListener('click', () => {
+          const el = document.getElementById('dtQtyInput');
+          const step = Number(el.step) || 1;
+          el.value = Math.max(step, round2((Number(el.value) || 1) - step));
+        });
+        document.getElementById('dtQtyInc').addEventListener('click', () => {
+          const el = document.getElementById('dtQtyInput');
+          const step = Number(el.step) || 1;
+          el.value = round2((Number(el.value) || 0) + step);
+        });
+        document.querySelectorAll('[data-dt-quick]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const el = document.getElementById('dtQtyInput');
+            el.value = round2((Number(el.value) || 0) + Number(b.dataset.dtQuick));
+          });
+        });
+        document.getElementById('dtAddToCartBtn').addEventListener('click', () => {
+          const q = Number(document.getElementById('dtQtyInput').value) || 1;
+          if (state.detailItemCode) {
+            addItemToCart(state.detailItemCode, q);
+            closeModal('itemDetailModal');
+          }
+        });
+
+        // Add New Item Form
+        document.getElementById('addItemForm').addEventListener('input', updateNewItemPreview);
+        document.getElementById('addItemForm').addEventListener('change', updateNewItemPreview);
+        document.getElementById('autoSkuBtn').addEventListener('click', () => { document.getElementById('niCode').value = generateAutoSku(); updateNewItemPreview(); });
+        document.getElementById('genEanBtn').addEventListener('click', () => { document.getElementById('niBarcode').value = generateEAN13(); updateNewItemPreview(); });
+        document.getElementById('copyNiJsonBtn').addEventListener('click', () => copyToClipboard(document.getElementById('niJsonPre').dataset.raw || ''));
+        document.getElementById('addItemForm').addEventListener('submit', handleAddItemSubmit);
+
+        // Payment Modal
+        document.getElementById('quickDenoms').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-qcash]');
+          if (!btn) return;
+          const t = calculateTotals();
+          const val = btn.dataset.qcash === 'exact' ? t.grandTotal : Number(btn.dataset.qcash);
+          state.paymentRows[0].mode = 'Cash';
+          state.paymentRows[0].amount = val;
+          renderPaymentRows();
+        });
+        document.getElementById('addPayRowBtn').addEventListener('click', () => {
+          const t = calculateTotals();
+          const paid = round2(state.paymentRows.reduce((s, r) => s + (Number(r.amount) || 0), 0));
+          state.paymentRows.push({ mode: 'GCash', amount: round2(Math.max(0, t.grandTotal - paid)), reference: '' });
+          renderPaymentRows();
+        });
+        const pList = document.getElementById('payRowsList');
+        pList.addEventListener('change', (e) => {
+          const sel = e.target.closest('[data-pmode]');
+          if (sel) { state.paymentRows[Number(sel.dataset.pmode)].mode = sel.value; renderPaymentRows(); }
+        });
+        pList.addEventListener('input', (e) => {
+          const amt = e.target.closest('[data-pamt]');
+          if (amt) { state.paymentRows[Number(amt.dataset.pamt)].amount = Number(amt.value) || 0; updatePayDiff(); }
+          const ref = e.target.closest('[data-pref]');
+          if (ref) state.paymentRows[Number(ref.dataset.pref)].reference = ref.value;
+        });
+        pList.addEventListener('click', (e) => {
+          const rem = e.target.closest('[data-prem]');
+          if (rem) { state.paymentRows.splice(Number(rem.dataset.prem), 1); renderPaymentRows(); }
+        });
+        document.getElementById('confirmPayBtn').addEventListener('click', submitPosInvoice);
+        document.getElementById('printReceiptBtn').addEventListener('click', () => window.print());
+
+        // Held Orders Restore / Delete
+        document.getElementById('heldList').addEventListener('click', (e) => {
+          const r = e.target.closest('[data-hrestore]');
+          if (r) {
+            const h = state.heldOrders.splice(Number(r.dataset.hrestore), 1)[0];
+            if (h) {
+              state.cart = h.cart;
+              state.vatMode = h.vatMode;
+              state.discountVal = h.discountVal;
+              state.discountType = h.discountType;
+              state.orderRefNote = h.refNote;
+              const cust = CUSTOMERS.find((c) => c.name === h.customer);
+              if (cust) state.selectedCustomer = cust;
+              document.getElementById('vatModeSelect').value = state.vatMode;
+              document.getElementById('discountValInput').value = state.discountVal;
+              document.getElementById('discountTypeSelect').value = state.discountType;
+              document.getElementById('orderRefNote').value = state.orderRefNote;
+              persistState();
+              renderCustomers();
+              renderCart();
+              renderHeaderStatus();
+              closeModal('heldDrawer');
+              showToast(`Restored ${h.id}`, 'success');
+            }
+            return;
+          }
+          const d = e.target.closest('[data-hdel]');
+          if (d) {
+            state.heldOrders.splice(Number(d.dataset.hdel), 1);
+            persistState();
+            renderHeldDrawer();
+            renderHeaderStatus();
+          }
+        });
+
+        // Inspector Drawer Tabs & Batch Sync
+        document.querySelectorAll('.insp-tab').forEach((btn) => {
+          btn.addEventListener('click', () => { state.activeInspTab = btn.dataset.inspTab; renderInspector(); });
+        });
+        document.getElementById('copyInspBtn').addEventListener('click', () => copyToClipboard(document.getElementById('inspCodePre').dataset.raw || ''));
+        document.getElementById('batchSyncBtn').addEventListener('click', batchSyncAll);
+        document.getElementById('shBatchSyncBtn').addEventListener('click', batchSyncAll);
+        document.getElementById('shTxList').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-reprint]');
+          if (!btn) return;
+          const tx = state.transactions[Number(btn.dataset.reprint)];
+          if (tx) { closeModal('shiftModal'); openReceiptModal(tx); }
+        });
+
+        // Config Save & Test Connection
+        document.getElementById('saveCfgBtn').addEventListener('click', () => {
+          const prevCur = state.config.currency;
+          state.config.mode = document.querySelector('input[name="cfgMode"]:checked').value;
+          state.config.offlineMode = document.getElementById('cfgOffline').checked;
+          state.config.siteUrl = document.getElementById('cfgUrl').value.trim();
+          state.config.apiKey = document.getElementById('cfgKey').value.trim();
+          state.config.apiSecret = document.getElementById('cfgSecret').value.trim();
+          state.config.company = document.getElementById('cfgCompany').value.trim() || DEFAULT_STATE.config.company;
+          state.config.warehouse = document.getElementById('cfgWh').value.trim() || DEFAULT_STATE.config.warehouse;
+          state.config.currency = document.getElementById('cfgCurrency').value;
+          state.config.posProfile = document.getElementById('cfgProfile').value;
+
+          if (prevCur !== state.config.currency) {
+            state.cart.forEach((l) => {
+              const it = state.catalog.find((i) => i.item_code === l.item_code);
+              if (it) l.rate = toDisplayRate(it.standard_rate);
+            });
+          }
+          persistState();
+          renderHeaderStatus();
+          renderCatalog();
+          renderCart();
+          closeModal('configModal');
+          showToast('ERPNext settings saved.', 'success');
+        });
+
+        document.getElementById('testConnBtn').addEventListener('click', async () => {
+          const url = document.getElementById('cfgUrl').value.trim().replace(/\/$/, '');
+          const key = document.getElementById('cfgKey').value.trim();
+          const sec = document.getElementById('cfgSecret').value.trim();
+          const out = document.getElementById('testConnOut');
+          out.classList.remove('hidden');
+          out.style.backgroundColor = 'var(--bg-surface-2)';
+          out.style.color = 'var(--ink-secondary)';
+          out.textContent = `Testing GET ${url}/api/method/frappe.auth.get_logged_user ...`;
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 4000);
+            const res = await fetch(`${url}/api/method/frappe.auth.get_logged_user`, {
+              headers: { Authorization: `token ${key}:${sec}` },
+              signal: ctrl.signal,
+            });
+            clearTimeout(timer);
+            if (res.ok) {
+              const data = await res.json();
+              out.style.backgroundColor = 'var(--emerald-soft)';
+              out.style.color = 'var(--emerald)';
+              out.textContent = `CONNECTED: Logged in as ${data.message || 'ERPNext User'} (HTTP 200)`;
+            } else {
+              out.style.backgroundColor = 'var(--amber-soft)';
+              out.style.color = 'var(--amber)';
+              out.textContent = `HTTP ${res.status}: Check API Key & Secret permissions.`;
+            }
+          } catch {
+            out.style.backgroundColor = 'var(--amber-soft)';
+            out.style.color = 'var(--amber)';
+            out.textContent = `CORS / NETWORK NOTICE: Browser could not reach ${url}. Enable "allow_cors": "*" in Frappe site_config.json or use Demo Mode.`;
+          }
+        });
+
+        // Close Modal Buttons & Backdrops
+        document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+        ALL_MODALS.forEach((id) => {
+          document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) closeModal(id); });
+        });
+
+        // Global Keyboard Shortcuts Engine
+        document.addEventListener('keydown', (e) => {
+          const tag = (document.activeElement && document.activeElement.tagName) || '';
+          const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+          const inSearch = document.activeElement === searchIn;
+
+          // F2 or Ctrl+K / Cmd+K -> Focus Search with Yellow Pulse
+          if (e.key === 'F2' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+            e.preventDefault();
+            focusSearch();
+            return;
+          }
+
+          // Slash (/) -> Focus Search when not typing
+          if (e.key === '/' && !isTyping && !isAnyModalOpen()) {
+            e.preventDefault();
+            focusSearch();
+            return;
+          }
+
+          // F3 -> Open Selected Item Detail Modal
+          if (e.key === 'F3') {
+            e.preventDefault();
+            if (state.selectedItemCode) {
+              closeAllModals();
+              openItemDetailModal(state.selectedItemCode);
+            }
+            return;
+          }
+
+          // F4 -> Add New Item to ERPNext
+          if (e.key === 'F4') {
+            e.preventDefault();
+            closeAllModals();
+            openAddItemModal();
+            return;
+          }
+
+          // F6 -> Hold Active Cart
+          if (e.key === 'F6') {
+            e.preventDefault();
+            holdCurrentCart();
+            return;
+          }
+
+          // F9 -> Split-Payment Checkout
+          if (e.key === 'F9') {
+            e.preventDefault();
+            if (state.cart.length > 0) {
+              closeAllModals();
+              openPaymentModal();
+            }
+            return;
+          }
+
+          // Esc -> Close Modal OR Clear Search
+          if (e.key === 'Escape') {
+            if (isAnyModalOpen()) {
+              closeAllModals();
+            } else if (state.searchQuery || inSearch) {
+              searchIn.value = '';
+              state.searchQuery = '';
+              searchIn.blur();
+              renderCatalog();
+            }
+            return;
+          }
+
+          // Enter inside Item Detail Modal adds to cart (unless editing form)
+          const dtOpen = !document.getElementById('itemDetailModal').classList.contains('hidden');
+          if (dtOpen && e.key === 'Enter' && !document.getElementById('dtEditForm').contains(document.activeElement)) {
+            const btn = document.getElementById('dtAddToCartBtn');
+            if (!btn.disabled) { e.preventDefault(); btn.click(); }
+            return;
+          }
+
+          // Catalog 2D Navigation & ? Cheat Sheet when not typing in an input
+          if (!isTyping && !isAnyModalOpen()) {
+            if (e.key === '?') { e.preventDefault(); openModal('shortcutsModal'); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); navigateGrid('right'); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); navigateGrid('left'); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); navigateGrid('down'); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); navigateGrid('up'); }
+            else if (e.key === 'Enter' && e.shiftKey && state.selectedItemCode) { e.preventDefault(); openItemDetailModal(state.selectedItemCode); }
+            else if (e.key === 'Enter' && state.selectedItemCode) { e.preventDefault(); addItemToCart(state.selectedItemCode, 1); }
+          }
+        });
+      }
+
+      function openConfigModal() {
+        document.querySelector(`input[name="cfgMode"][value="${state.config.mode}"]`).checked = true;
+        document.getElementById('cfgOffline').checked = state.config.offlineMode;
+        document.getElementById('cfgUrl').value = state.config.siteUrl;
+        document.getElementById('cfgKey').value = state.config.apiKey;
+        document.getElementById('cfgSecret').value = state.config.apiSecret;
+        document.getElementById('cfgCompany').value = state.config.company;
+        document.getElementById('cfgWh').value = state.config.warehouse;
+        document.getElementById('cfgCurrency').value = state.config.currency;
+        document.getElementById('cfgProfile').value = state.config.posProfile;
+        document.getElementById('testConnOut').classList.add('hidden');
+        openModal('configModal');
+      }
+
+      /* ---------------------------------------------------------------------
+         13. INITIALIZE TERMINAL ON LOAD
+         --------------------------------------------------------------------- */
+      function init() {
+        applyTheme();
+        renderCategories();
+        renderCustomers();
+        renderCatalog();
+        renderCart();
+        renderHeaderStatus();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

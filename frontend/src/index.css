@@ -1,0 +1,245 @@
+/* Self-hosted fonts so the PWA works offline (replaces the Google Fonts CDN). */
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   IRONGRID THEME: blue, yellow & white industrial blueprint (original palette).
+   Every brand colour in the app comes from these variables (see tailwind.config.js),
+   so a rebrand only touches this block.
+   ========================================================================= */
+:root {
+  /* Brand */
+  --brand: #134E9B;            /* primary buttons, active tabs, icon tiles, modal borders */
+  --brand-bright: #1D63C6;     /* hover, selection ring, focus */
+  --brand-soft: rgba(29, 99, 198, 0.12);
+  --brand-header: #0A2540;     /* top bar, modal headers, spec bar */
+  --brand-deep: #06182B;       /* footer, deepest chips */
+  --accent-ink: #134E9B;       /* brand-coloured text on light surfaces */
+
+  /* Chrome on the dark header bars */
+  --hdr-field: #123359;
+  --hdr-border: #234F82;
+  --hdr-line: #163A63;
+  --hdr-hover: #1E4470;
+  --hdr-muted: #94B3D6;
+  --hdr-placeholder: #84A2C7;
+  --hdr-soft: #C7D9F1;
+  --hdr-kbd: #0A2540;
+
+  --backdrop: rgba(6, 24, 43, 0.75);
+  --backdrop-light: rgba(6, 24, 43, 0.65);
+
+  /* Safety yellow accent */
+  --yellow: #FACC15;
+  --yellow-hover: #EAB308;
+  --yellow-deep: #CA8A04;
+  --yellow-soft: rgba(250, 204, 21, 0.24);
+  --on-yellow: #0A2540;        /* text on yellow buttons */
+
+  /* Surfaces & ink */
+  --bg-canvas: #F2F6FC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: #EBF2FC;
+  --bg-hover: #F7FAFF;
+  --grid-dot: rgba(19, 78, 155, 0.14);
+
+  --ink-primary: #0A2540;
+  --ink-secondary: #334E6F;
+  --ink-muted: #647C99;
+
+  --border-crisp: #CBD5E1;
+  --border-strong: #94A8C4;
+
+  /* Status */
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.12);
+  --amber: #D97706;
+  --amber-soft: rgba(217, 119, 6, 0.14);
+  --crimson: #DC2626;
+  --crimson-soft: rgba(220, 38, 38, 0.12);
+
+  --shadow-card: 0 1px 2px rgba(10, 37, 64, 0.06);
+  --shadow-card-hover: 0 6px 16px rgba(19, 78, 155, 0.12);
+  --shadow-modal: 0 24px 60px rgba(6, 24, 43, 0.36);
+}
+
+[data-theme='dark'] {
+  --brand: #2563EB;
+  --brand-bright: #60A5FA;
+  --brand-soft: rgba(96, 165, 250, 0.20);
+  --brand-header: #061426;
+  --brand-deep: #030C18;
+  --accent-ink: #60A5FA;
+
+  --bg-canvas: #091B30;
+  --bg-surface: #102A49;
+  --bg-surface-2: #17375E;
+  --bg-hover: #143254;
+
+  --ink-primary: #F8FAFC;
+  --ink-secondary: #C7D9F1;
+  --ink-muted: #84A2C7;
+
+  --border-crisp: #1E416B;
+  --border-strong: #325F96;
+
+  --emerald-soft: rgba(5, 150, 105, 0.22);
+  --amber-soft: rgba(217, 119, 6, 0.22);
+  --crimson-soft: rgba(220, 38, 38, 0.22);
+
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.65);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Component styles ported from the legacy page, now theme-token driven ---- */
+@layer components {
+  .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  .industrial-stripe {
+    height: 4px;
+    width: 100%;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(90deg, var(--yellow) 0px, var(--yellow) 24px, var(--brand) 24px, var(--brand) 48px);
+  }
+
+  .blueprint-canvas {
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .surface { background-color: var(--bg-surface); }
+  .surface-2 { background-color: var(--bg-surface-2); }
+  .border-crisp { border-color: var(--border-crisp); }
+  .border-strong { border-color: var(--border-strong); }
+  .ink-primary { color: var(--ink-primary); }
+  .ink-secondary { color: var(--ink-secondary); }
+  .ink-muted { color: var(--ink-muted); }
+
+  .btn-yellow { background-color: var(--yellow); color: var(--on-yellow); border: 1px solid var(--yellow-deep); }
+  .btn-yellow:hover:not(:disabled) { background-color: var(--yellow-hover); }
+  .btn-brand { background-color: var(--brand); color: #FFFFFF; border: 1px solid var(--brand); }
+  .btn-brand:hover:not(:disabled) { background-color: var(--brand-bright); }
+
+  .tactile { transition: transform 75ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }
+  .tactile:active:not(:disabled) { transform: translateY(1px); }
+
+  .hw-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-crisp);
+    box-shadow: var(--shadow-card);
+    transition: transform 85ms ease, border-color 120ms ease, box-shadow 140ms ease;
+  }
+  .hw-card:hover { border-color: var(--brand-bright); box-shadow: var(--shadow-card-hover); }
+  .hw-card.is-selected {
+    border-color: var(--brand-bright) !important;
+    box-shadow: 0 0 0 2px var(--brand-bright), 0 0 0 4px var(--yellow) !important;
+  }
+  .hw-card.flash-added { box-shadow: 0 0 0 3px var(--yellow), 0 0 18px rgba(250, 204, 21, 0.5) !important; }
+
+  .search-pulse { animation: yellowPulse 520ms ease-out; }
+  .led-pulse { animation: ledBlink 2s infinite; }
+  .anim-fade { animation: fadeIn 130ms ease-out forwards; }
+  .anim-modal { animation: scaleIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-drawer { animation: slideRight 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  .json-key { color: var(--accent-ink); font-weight: 600; }
+  .json-string { color: #059669; }
+  .json-number { color: #B45309; font-weight: 600; }
+  .json-bool { color: #DC2626; font-weight: 600; }
+  [data-theme='dark'] .json-key { color: var(--accent-ink); }
+  [data-theme='dark'] .json-string { color: #FACC15; }
+  [data-theme='dark'] .json-number { color: #34D399; }
+  [data-theme='dark'] .json-bool { color: #F87171; }
+
+  .thermal-paper {
+    width: 302px;
+    background: #FFFFFF;
+    color: #0A2540;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    padding: 16px 14px;
+    border-top: 3px dashed #94A8C4;
+    border-bottom: 3px dashed #94A8C4;
+    box-shadow: 0 10px 28px rgba(10, 37, 64, 0.24);
+  }
+
+  /* Toggle switch used by Add Item (is_stock_item). */
+  .toggle-track {
+    @apply w-9 h-5 rounded-full bg-slate-400 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4;
+  }
+}
+
+@keyframes yellowPulse {
+  0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.9); border-color: #FACC15; }
+  70% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); border-color: #FACC15; }
+  100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+}
+@keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes slideRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--brand-bright) !important;
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .search-pulse, .led-pulse, .anim-fade, .anim-modal, .anim-drawer { animation: none; }
+}
+
+@media screen {
+  .print-only { display: none !important; }
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+  #shiftPrintArea, #shiftPrintArea * { visibility: visible !important; }
+  #shiftPrintArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; padding: 6mm !important; }
+  #receiptPrintArea {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  /* Reports: print only the full-page copy rendered straight under <body>. */
+  body:has(#reportPrint) > *:not(#reportPrint) { display: none !important; }
+  #reportPrint, #reportPrint * { visibility: visible !important; }
+  html:has(#reportPrint), body:has(#reportPrint) { background: #FFFFFF !important; }
+  #reportPrint { display: block !important; background: #FFFFFF !important; color: #000000 !important; }
+  #reportPrint table { break-inside: auto; }
+  #reportPrint tr { break-inside: avoid; }
+}

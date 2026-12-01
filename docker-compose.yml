@@ -1,0 +1,76 @@
+name: irongrid-pos
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-irongrid}:${POSTGRES_PASSWORD:-irongrid}@db:5432/${POSTGRES_DB:-irongrid_pos}
+
+# Keep container logs from filling the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-irongrid}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-irongrid}
+      POSTGRES_DB: ${POSTGRES_DB:-irongrid_pos}
+      TZ: Asia/Manila
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-irongrid} -d ${POSTGRES_DB:-irongrid_pos}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    logging: *logging
+    env_file: .env
+    environment: *backend-env
+    # --proxy-headers: trust X-Forwarded-* from nginx so client IPs / scheme are right in logs.
+    command: >-
+      sh -c "alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if b'\"db\":true' in urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).read() else 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    logging: *logging
+    env_file: .env
+    environment: *backend-env
+    command: python -m app.erpnext.worker
+    depends_on:
+      db:
+        condition: service_healthy
+      # The API runs the migrations; wait for them before polling the outbox.
+      api:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      # Behind the HTTPS proxy (docker-compose.prod.yml) set WEB_BIND=127.0.0.1 so only the proxy reaches it.
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

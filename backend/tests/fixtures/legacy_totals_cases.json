@@ -1,0 +1,221 @@
+[
+  {
+    "name": "vat_inc_no_discount",
+    "cart": [
+      {
+        "qty": 1,
+        "rate": 8650
+      }
+    ],
+    "vatMode": "vat_inc",
+    "discountVal": 0,
+    "discountType": "pct",
+    "expected": {
+      "lineSum": 8650,
+      "discountAmt": 0,
+      "subtotal": 7723.21,
+      "vatAmt": 926.79,
+      "grandTotal": 8650,
+      "vatLabel": "PH 12% VAT (Inclusive)"
+    }
+  },
+  {
+    "name": "vat_inc_pct_discount",
+    "cart": [
+      {
+        "qty": 2,
+        "rate": 815
+      },
+      {
+        "qty": 10,
+        "rate": 248
+      }
+    ],
+    "vatMode": "vat_inc",
+    "discountVal": 5,
+    "discountType": "pct",
+    "expected": {
+      "lineSum": 4110,
+      "discountAmt": 205.5,
+      "subtotal": 3486.16,
+      "vatAmt": 418.34,
+      "grandTotal": 3904.5,
+      "vatLabel": "PH 12% VAT (Inclusive)"
+    }
+  },
+  {
+    "name": "vat_exc_amt_discount",
+    "cart": [
+      {
+        "qty": 3,
+        "rate": 355
+      },
+      {
+        "qty": 1.5,
+        "rate": 88
+      }
+    ],
+    "vatMode": "vat_exc",
+    "discountVal": 150,
+    "discountType": "amt",
+    "expected": {
+      "lineSum": 1197,
+      "discountAmt": 150,
+      "subtotal": 1047,
+      "vatAmt": 125.64,
+      "grandTotal": 1172.64,
+      "vatLabel": "PH 12% VAT (Exclusive)"
+    }
+  },
+  {
+    "name": "vat_exempt",
+    "cart": [
+      {
+        "qty": 12.5,
+        "rate": 34
+      },
+      {
+        "qty": 4,
+        "rate": 28
+      }
+    ],
+    "vatMode": "vat_exempt",
+    "discountVal": 0,
+    "discountType": "pct",
+    "expected": {
+      "lineSum": 537,
+      "discountAmt": 0,
+      "subtotal": 537,
+      "vatAmt": 0,
+      "grandTotal": 537,
+      "vatLabel": "VAT Exempt (0%)"
+    }
+  },
+  {
+    "name": "pct_capped_100",
+    "cart": [
+      {
+        "qty": 1,
+        "rate": 165
+      }
+    ],
+    "vatMode": "vat_inc",
+    "discountVal": 150,
+    "discountType": "pct",
+    "expected": {
+      "lineSum": 165,
+      "discountAmt": 165,
+      "subtotal": 0,
+      "vatAmt": 0,
+      "grandTotal": 0,
+      "vatLabel": "PH 12% VAT (Inclusive)"
+    }
+  },
+  {
+    "name": "amt_capped_linesum",
+    "cart": [
+      {
+        "qty": 1,
+        "rate": 135
+      }
+    ],
+    "vatMode": "vat_exc",
+    "discountVal": 999,
+    "discountType": "amt",
+    "expected": {
+      "lineSum": 135,
+      "discountAmt": 135,
+      "subtotal": 0,
+      "vatAmt": 0,
+      "grandTotal": 0,
+      "vatLabel": "PH 12% VAT (Exclusive)"
+    }
+  },
+  {
+    "name": "negative_discount_ignored",
+    "cart": [
+      {
+        "qty": 2,
+        "rate": 485
+      }
+    ],
+    "vatMode": "vat_inc",
+    "discountVal": -20,
+    "discountType": "amt",
+    "expected": {
+      "lineSum": 970,
+      "discountAmt": 0,
+      "subtotal": 866.07,
+      "vatAmt": 103.93,
+      "grandTotal": 970,
+      "vatLabel": "PH 12% VAT (Inclusive)"
+    }
+  },
+  {
+    "name": "decimal_meters",
+    "cart": [
+      {
+        "qty": 7.35,
+        "rate": 34
+      },
+      {
+        "qty": 0.75,
+        "rate": 88
+      },
+      {
+        "qty": 3,
+        "rate": 172
+      }
+    ],
+    "vatMode": "vat_inc",
+    "discountVal": 2.5,
+    "discountType": "pct",
+    "expected": {
+      "lineSum": 831.9,
+      "discountAmt": 20.8,
+      "subtotal": 724.2,
+      "vatAmt": 86.9,
+      "grandTotal": 811.1,
+      "vatLabel": "PH 12% VAT (Inclusive)"
+    }
+  },
+  {
+    "name": "empty_cart",
+    "cart": [],
+    "vatMode": "vat_inc",
+    "discountVal": 0,
+    "discountType": "pct",
+    "expected": {
+      "lineSum": 0,
+      "discountAmt": 0,
+      "subtotal": 0,
+      "vatAmt": 0,
+      "grandTotal": 0,
+      "vatLabel": "PH 12% VAT (Inclusive)"
+    }
+  },
+  {
+    "name": "vat_exc_rounding",
+    "cart": [
+      {
+        "qty": 3,
+        "rate": 33.33
+      },
+      {
+        "qty": 1,
+        "rate": 0.05
+      }
+    ],
+    "vatMode": "vat_exc",
+    "discountVal": 1.11,
+    "discountType": "amt",
+    "expected": {
+      "lineSum": 100.04,
+      "discountAmt": 1.11,
+      "subtotal": 98.93,
+      "vatAmt": 11.87,
+      "grandTotal": 110.8,
+      "vatLabel": "PH 12% VAT (Exclusive)"
+    }
+  }
+]

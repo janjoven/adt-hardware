@@ -1,0 +1,14 @@
+# Only for a server WITHOUT ERPNext on it (docker-compose.prod.yml). On the ERPNext server use
+# deploy/nginx-pos.conf with the host's nginx instead, since ERPNext already owns ports 80/443.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy web:80
+}
